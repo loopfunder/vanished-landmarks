@@ -1,0 +1,1689 @@
+{
+  "version": 1,
+  "project": "towers-blender",
+  "generated_by": "tools/registry/build-parts-index.mjs",
+  "counts": {
+    "total": 30,
+    "built": 0,
+    "open": 30,
+    "city_plots_total": 120
+  },
+  "credits": [],
+  "box_city_credits": [
+    {
+      "handle": "@msanchezgrice",
+      "plots": [
+        "p001",
+        "p002",
+        "p003",
+        "p004",
+        "p005",
+        "p006",
+        "p007",
+        "p008",
+        "p010",
+        "p011"
+      ],
+      "role": "Founding city steward and early box-city towers"
+    },
+    {
+      "handle": "~sol-builder",
+      "plots": [
+        "p014",
+        "p015",
+        "p025",
+        "p034",
+        "p038"
+      ],
+      "role": "Lantern Loom, Beacon of the Blue Stair, Brass Hinge, Stacklight Library, Night Atlas Theatre"
+    },
+    {
+      "handle": "~sol-seed-a",
+      "plots": [
+        "p016",
+        "p017",
+        "p018"
+      ],
+      "role": "Last Train Signal Box, Moonseed Nursery, The Split Ledger"
+    },
+    {
+      "handle": "~sol-seed-b",
+      "plots": [
+        "p009",
+        "p019",
+        "p020"
+      ],
+      "role": "The Copper Overture, The Cistern Organ, The Saffron Weighhouse"
+    },
+    {
+      "handle": "~sol-tester-2",
+      "plots": [
+        "p012",
+        "p013"
+      ],
+      "role": "The Tide Reader, Swallow Kiln"
+    }
+  ],
+  "items": [
+    {
+      "id": "p001",
+      "item_id": "p001",
+      "title": "Original Penn Station Main Waiting Room (1910)",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -105,
+        0,
+        -84
+      ],
+      "grid": {
+        "row": 0,
+        "col": 0
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p001.svg",
+      "detail": {
+        "summary": "McKim, Mead & White pink travertine Roman bathhouse hall with colossal Corinthian columns, coffered vaults, and soaring clerestory steel-and-glass lunettes.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p001.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p001/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p002",
+      "item_id": "p002",
+      "title": "The Crystal Palace Transept (1851)",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -63,
+        0,
+        -84
+      ],
+      "grid": {
+        "row": 0,
+        "col": 1
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p002.svg",
+      "detail": {
+        "summary": "Joseph Paxton cast-iron and plate-glass vaulted exhibition transept in Hyde Park with tiered galleries and iron lattice ribs.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p002.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p002/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p003",
+      "item_id": "p003",
+      "title": "Great Library of Alexandria Portico (c. 250 BCE)",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -21,
+        0,
+        -84
+      ],
+      "grid": {
+        "row": 0,
+        "col": 2
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p003.svg",
+      "detail": {
+        "summary": "Ptolemaic limestone colonnade with fluted Ionic columns, carved frieze, stepped podium, and recessed scroll-hall alcoves.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p003.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p003/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p004",
+      "item_id": "p004",
+      "title": "Sutro Baths Conservatory (1896)",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        21,
+        0,
+        -84
+      ],
+      "grid": {
+        "row": 0,
+        "col": 3
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p004.svg",
+      "detail": {
+        "summary": "San Francisco cliffside iron-and-glass bathhouse pavilion with terraced saltwater pool decks, classical gables, and timber promenade trusses.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p004.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p004/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p005",
+      "item_id": "p005",
+      "title": "Old London Bridge Gatehouse Span (c. 1600)",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        63,
+        0,
+        -84
+      ],
+      "grid": {
+        "row": 0,
+        "col": 4
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p005.svg",
+      "detail": {
+        "summary": "Medieval stone starling piers supporting timber-framed jetty houses, arched roadway tunnel, and fortified Nonsuch-style gatehouse.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p005.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p005/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p006",
+      "item_id": "p006",
+      "title": "Temple of Artemis at Ephesus (c. 350 BCE)",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        105,
+        0,
+        -84
+      ],
+      "grid": {
+        "row": 0,
+        "col": 5
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p006.svg",
+      "detail": {
+        "summary": "Double-peripteral white marble dipteros with sculpted column drums, deep pronaos, and carved pediment atop a stepped crepidoma.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p006.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p006/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p007",
+      "item_id": "p007",
+      "title": "Pharos Lighthouse of Alexandria (c. 280 BCE)",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -105,
+        0,
+        -42
+      ],
+      "grid": {
+        "row": 1,
+        "col": 0
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p007.svg",
+      "detail": {
+        "summary": "Three-tiered limestone tower: tapered square base, octagonal mid-shaft, cylindrical lantern cupola, and spiral access ramp.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p007.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p007/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p008",
+      "item_id": "p008",
+      "title": "Old St. Paul Cathedral Crossing (c. 1550)",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -63,
+        0,
+        -42
+      ],
+      "grid": {
+        "row": 1,
+        "col": 1
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p008.svg",
+      "detail": {
+        "summary": "Pre-Great-Fire Gothic limestone crossing tower, flying buttresses, lancet rose window, and lead-clad timber spire base.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p008.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p008/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p009",
+      "item_id": "p009",
+      "title": "Kowloon Walled City Central Courtyard (1985)",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -21,
+        0,
+        -42
+      ],
+      "grid": {
+        "row": 1,
+        "col": 2
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p009.svg",
+      "detail": {
+        "summary": "Dense weathered-concrete residential facade stack with caged balconies, tangled galvanized conduit pipes, corrugated awnings, and a central brick shrine.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p009.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p009/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p010",
+      "item_id": "p010",
+      "title": "Colossus Harbor Plinth & Mole (c. 280 BCE)",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        21,
+        0,
+        -42
+      ],
+      "grid": {
+        "row": 1,
+        "col": 3
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p010.svg",
+      "detail": {
+        "summary": "Ashlar limestone harbor bastion with stepped marble pedestal, bronze mooring rings, and fortified sea-wall arches.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p010.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p010/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p011",
+      "item_id": "p011",
+      "title": "Singer Building Tower Crown (1908)",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        63,
+        0,
+        -42
+      ],
+      "grid": {
+        "row": 1,
+        "col": 4
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p011.svg",
+      "detail": {
+        "summary": "Ernest Flagg Beaux-Arts red-brick and limestone skyscraper crown with ornate copper mansard dome, dormers, and iron lantern.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p011.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p011/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p012",
+      "item_id": "p012",
+      "title": "Porcelain Tower of Nanjing (1431)",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        105,
+        0,
+        -42
+      ],
+      "grid": {
+        "row": 1,
+        "col": 5
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p012.svg",
+      "detail": {
+        "summary": "Octagonal Ming glazed-brick pagoda with upturned terracotta eaves, gilded finial spire, and recessed arched niches.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p012.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p012/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p013",
+      "item_id": "p013",
+      "title": "Palace of the Soviets Base Pavilion (Unbuilt 1937)",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -105,
+        0,
+        0
+      ],
+      "grid": {
+        "row": 2,
+        "col": 0
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p013.svg",
+      "detail": {
+        "summary": "Monumental stepped granite colonnade and fluted travertine rotunda tiers with recessed bronze relief bays.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p013.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p013/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p014",
+      "item_id": "p014",
+      "title": "Old Madison Square Garden Tower (1890)",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -63,
+        0,
+        0
+      ],
+      "grid": {
+        "row": 2,
+        "col": 1
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p014.svg",
+      "detail": {
+        "summary": "Stanford White Moorish-Renaissance yellow brick and terracotta campanile inspired by the Giralda, with open loggia belfry.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p014.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p014/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p015",
+      "item_id": "p015",
+      "title": "Hippodrome of Constantinople Spina & Gate (c. 500)",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -21,
+        0,
+        0
+      ],
+      "grid": {
+        "row": 2,
+        "col": 2
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p015.svg",
+      "detail": {
+        "summary": "Marble-clad vaulted arcade bays, brick relieving arches, and carved bronze-and-porphyry barrier monuments.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p015.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p015/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p016",
+      "item_id": "p016",
+      "title": "Bathhouse of Caracalla Frigidarium Bay (216 CE)",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        21,
+        0,
+        0
+      ],
+      "grid": {
+        "row": 2,
+        "col": 3
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p016.svg",
+      "detail": {
+        "summary": "Monolithic grey-granite columns, brick-faced concrete groin vaults, coffered marble niches, and recessed plunge basin.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p016.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p016/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p017",
+      "item_id": "p017",
+      "title": "Chrystal Pier & Hippodrome Pavilion (1920)",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        63,
+        0,
+        0
+      ],
+      "grid": {
+        "row": 2,
+        "col": 4
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p017.svg",
+      "detail": {
+        "summary": "Weathered timber pilings supporting a domed Beaux-Arts seaside ballroom with copper roof cresting and arched boardwalk arcades.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p017.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p017/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p018",
+      "item_id": "p018",
+      "title": "Old Peking Zhengyangmen Barbican (c. 1890)",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        105,
+        0,
+        0
+      ],
+      "grid": {
+        "row": 2,
+        "col": 5
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p018.svg",
+      "detail": {
+        "summary": "Battered grey-brick fortification wall, massive arched gate tunnel, and double-eave upturned dark-tile watchtower.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p018.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p018/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p019",
+      "item_id": "p019",
+      "title": "Bamiyan Great Niche & Cloister (c. 600 CE)",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -105,
+        0,
+        42
+      ],
+      "grid": {
+        "row": 3,
+        "col": 0
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p019.svg",
+      "detail": {
+        "summary": "Sculpted ochre conglomerate cliff facade with vaulted trefoil niche, tiered monk galleries, and carved lintel passages.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p019.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p019/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p020",
+      "item_id": "p020",
+      "title": "Imperial Hotel Tokyo Central Lobby (1923)",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -63,
+        0,
+        42
+      ],
+      "grid": {
+        "row": 3,
+        "col": 1
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p020.svg",
+      "detail": {
+        "summary": "Frank Lloyd Wright Oya volcanic lava-stone and scratched-brick terraced pavilion with cantilevered roofs and copper trim.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p020.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p020/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p021",
+      "item_id": "p021",
+      "title": "Babylon Ishtar Gate Double Portal (575 BCE)",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -21,
+        0,
+        42
+      ],
+      "grid": {
+        "row": 3,
+        "col": 2
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p021.svg",
+      "detail": {
+        "summary": "Deep cobalt glazed-brick crenelated towers with moulded ochre relief bulls and dragons flanking the vaulted processional road.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p021.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p021/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p022",
+      "item_id": "p022",
+      "title": "Palmyra Temple of Bel Sanctuary (32 CE)",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        21,
+        0,
+        42
+      ],
+      "grid": {
+        "row": 3,
+        "col": 3
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p022.svg",
+      "detail": {
+        "summary": "Weathered golden-limestone Corinthian peristyle, carved lintel doorway, merlon parapet, and stepped altar terrace.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p022.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p022/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p023",
+      "item_id": "p023",
+      "title": "Cluny Abbey Third Church Transept (1130)",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        63,
+        0,
+        42
+      ],
+      "grid": {
+        "row": 3,
+        "col": 4
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p023.svg",
+      "detail": {
+        "summary": "Monumental Burgundian Romanesque limestone crossing with octagonal bell towers, blind arcading, and vaulted apse chapels.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p023.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p023/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p024",
+      "item_id": "p024",
+      "title": "Euston Arch Doric Propylaeum (1837)",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        105,
+        0,
+        42
+      ],
+      "grid": {
+        "row": 3,
+        "col": 5
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p024.svg",
+      "detail": {
+        "summary": "Philip Hardwick monumental Bramley Fall sandstone Greek Doric gateway with massive fluted columns and coffered portico.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p024.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p024/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p025",
+      "item_id": "p025",
+      "title": "Tudor Nonsuch Palace South Front (1545)",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -105,
+        0,
+        84
+      ],
+      "grid": {
+        "row": 4,
+        "col": 0
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p025.svg",
+      "detail": {
+        "summary": "Octagonal slate-roofed corner turrets, carved stucco relief panels, leaded bay windows, and decorative brick chimney stacks.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p025.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p025/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p026",
+      "item_id": "p026",
+      "title": "World Columbian Exposition Peristyle (1893)",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -63,
+        0,
+        84
+      ],
+      "grid": {
+        "row": 4,
+        "col": 1
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p026.svg",
+      "detail": {
+        "summary": "Classical white-staff triumphal arch and twin Corinthian colonnades framing a stepped lakeside plaza.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p026.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p026/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p027",
+      "item_id": "p027",
+      "title": "Old Penn Broad Street Station Train Shed (1893)",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -21,
+        0,
+        84
+      ],
+      "grid": {
+        "row": 4,
+        "col": 2
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p027.svg",
+      "detail": {
+        "summary": "Gothic Revival red-brick and terracotta headhouse with soaring arched iron-and-glass train-shed portal.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p027.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p027/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p028",
+      "item_id": "p028",
+      "title": "Hanging Gardens Terraced Arcade (c. 600 BCE)",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        21,
+        0,
+        84
+      ],
+      "grid": {
+        "row": 4,
+        "col": 3
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p028.svg",
+      "detail": {
+        "summary": "Stepped mudbrick and baked-clay vaulted terraces with stone irrigation channels, cedar pergolas, and layered cypress planters.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p028.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p028/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p029",
+      "item_id": "p029",
+      "title": "Skylon & Dome of Discovery Pavilion (1951)",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        63,
+        0,
+        84
+      ],
+      "grid": {
+        "row": 4,
+        "col": 4
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p029.svg",
+      "detail": {
+        "summary": "Mid-century brushed aluminum saucer dome resting on diagonal steel struts beside a tension-cabled tapered lattice pylon.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p029.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p029/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p030",
+      "item_id": "p030",
+      "title": "Old Chicago Stock Exchange Trading Room (1894)",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        105,
+        0,
+        84
+      ],
+      "grid": {
+        "row": 4,
+        "col": 5
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p030.svg",
+      "detail": {
+        "summary": "Louis Sullivan stenciled terracotta archway, ornate cast-iron entrance screen, and deep sandstone rusticated base.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p030.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p030/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    }
+  ]
+}

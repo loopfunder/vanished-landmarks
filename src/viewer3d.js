@@ -3,7 +3,8 @@
 // circular monument plinths, a brass timeline rail, procedural golden-hour & twilight atmosphere dome,
 // PMREM environment reflections, smooth camera flights, Orbit and Walk Timeline modes.
 import * as THREE from '../vendor/three.mjs';
-import { loadPartModel } from './gltf-loader.js';
+import { disposeModel, loadPartModel } from './gltf-loader.js';
+import { PieceStreamer, framingScale, profileFromEnvironment } from './piece-budget.js';
 import {
   buildTimelineLayout,
   PLINTH_RADIUS,
@@ -207,18 +208,23 @@ function buildArcRibbonGeometry(innerR, outerR, startAngle, endAngle, segments, 
   return geo;
 }
 
+const MAX_ORBIT_RADIUS = 640;
+const MAX_OVERVIEW_RADIUS = 560;
+
 export function createTimelineViewer({ container, plateLayer, onSelect }) {
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(SKY_THEMES.golden.fogColor.getHex(), SKY_THEMES.golden.fogDensity);
 
   const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.5, 2800);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Device caps: pixel ratio, shadow map, texture size and how many monuments may be resident at once.
+  const profile = profileFromEnvironment(window);
+  renderer.setPixelRatio(profile.pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = SKY_THEMES.golden.exposure;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   container.appendChild(renderer.domElement);
 
   // Sky dome & PMREM environment reflections
@@ -242,7 +248,7 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
 
   const sun = new THREE.DirectionalLight(SKY_THEMES.golden.sunLightColor, SKY_THEMES.golden.sunIntensity);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
   const shadowSpan = 105;
   sun.shadow.camera.left = -shadowSpan;
   sun.shadow.camera.right = shadowSpan;
@@ -439,7 +445,11 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     sun.target.updateMatrixWorld();
   }
 
+  let streamDirty = true;
+  let streamClock = 0;
+
   function syncCamera() {
+    streamDirty = true;
     if (mode === 'orbit') {
       const sinP = Math.sin(sphPhi);
       camera.position.set(
@@ -755,7 +765,8 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     const viewDir = new THREE.Vector3(inwardX + sideBiasX, 0, inwardZ + sideBiasZ).normalize();
 
     const destTarget = new THREE.Vector3(entry.position.x, Math.max(6, height * 0.44), entry.position.z);
-    const destRadius = Math.max(46, height * 1.95);
+    // Back off on narrow (portrait) canvases so the monument stays inside the frame.
+    const destRadius = Math.max(46, height * 1.95) * framingScale(camera.aspect);
     const destTheta = Math.atan2(viewDir.x, viewDir.z);
     const destPhi = 1.16;
 
@@ -774,9 +785,13 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
 
   function focusOverview({ instant = false } = {}) {
     const destTarget = new THREE.Vector3(0, 8, 95);
-    const destRadius = 420;
+    // The arc is far wider than it is tall: on a portrait canvas pull back to bring more of it into
+    // view, but not so far that the camera sees past the edge of the ground disc.
+    const fit = framingScale(camera.aspect);
+    const destRadius = Math.min(MAX_OVERVIEW_RADIUS, 420 * fit);
     const destTheta = 0.02;
-    const destPhi = 1.04;
+    // Look down a little more steeply when pulled back, which keeps the horizon out of the frame.
+    const destPhi = 1.04 - 0.16 * THREE.MathUtils.clamp(fit - 1, 0, 1);
     if (instant) {
       flight = null;
       mode = 'orbit';
@@ -831,6 +846,111 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     }
   }
 
+  // Stand-in for a reconstructed monument whose model is not resident: a plain stone massing block
+  // of the monument's height, so the promenade still reads as built from a distance.
+  const proxyGeo = new THREE.CylinderGeometry(0.72, 1, 1, 8);
+  // Unlit on purpose: it costs nothing to shade and never needs a shader rebuild.
+  const proxyMat = new THREE.MeshBasicMaterial({ color: 0x9a8a72 });
+
+  function makeProxy(id, height) {
+    const block = new THREE.Mesh(proxyGeo, proxyMat);
+    const h = Math.max(10, height);
+    block.scale.set(9, h, 9);
+    block.position.y = h * 0.5;
+    block.userData = { id, kind: 'built' };
+    return block;
+  }
+
+  function removePickTargets(list) {
+    if (!list.length) return;
+    const drop = new Set(list);
+    for (let i = pickTargets.length - 1; i >= 0; i--) {
+      if (drop.has(pickTargets[i])) pickTargets.splice(i, 1);
+    }
+  }
+
+  async function loadPiece(id) {
+    const entry = builtGroups.get(id);
+    if (!entry) throw new Error(`unknown piece ${id}`);
+    const model = await loadPartModel(entry.url, {
+      maxTextureSize: profile.maxTextureSize,
+      maxAnisotropy: Math.min(profile.maxAnisotropy, renderer.capabilities.getMaxAnisotropy()),
+    });
+    if (entry.model) unloadPiece(id);
+    model.userData = { ...model.userData, id, kind: 'built' };
+    const meshes = [];
+    model.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.userData = { id, kind: 'built' };
+        meshes.push(obj);
+      }
+    });
+    entry.group.add(model);
+    entry.model = model;
+    entry.meshes = meshes;
+    entry.proxy.visible = false;
+    removePickTargets([entry.proxy]);
+    pickTargets.push(...meshes);
+    const box = new THREE.Box3().setFromObject(model);
+    if (Number.isFinite(box.max.y)) entry.height = Math.max(10, box.max.y - box.min.y);
+    return { bytes: model.userData.gpu?.bytes };
+  }
+
+  function unloadPiece(id) {
+    const entry = builtGroups.get(id);
+    if (!entry || !entry.model) return;
+    removePickTargets(entry.meshes);
+    disposeModel(entry.model);
+    entry.model = null;
+    entry.meshes = [];
+    entry.proxy.visible = true;
+    if (!pickTargets.includes(entry.proxy)) pickTargets.push(entry.proxy);
+  }
+
+  const streamer = new PieceStreamer({
+    profile,
+    load: loadPiece,
+    unload: unloadPiece,
+    onError: (id, err) => console.error(`Failed loading ${id}:`, err),
+  });
+
+  function registerBuilt(entry) {
+    const height = Math.max(10, entry.geometry?.height_m ?? 18);
+    const group = new THREE.Group();
+    group.position.set(entry.position.x, 0, entry.position.z);
+    group.rotation.y = entry.facingYaw;
+    group.userData = { id: entry.id, kind: 'built' };
+    const proxy = makeProxy(entry.id, height);
+    group.add(proxy);
+    scene.add(group);
+    pickTargets.push(proxy);
+    builtGroups.set(entry.id, {
+      group,
+      proxy,
+      model: null,
+      meshes: [],
+      url: entry.part.gltfUrl,
+      center: entry.position,
+      height,
+    });
+    plateEls.set(entry.id, makePlate(entry));
+    streamer.add(entry.id, { x: entry.position.x, y: 0, z: entry.position.z });
+  }
+
+  // Where the camera is looking, plus where it is heading, so monuments are resident on arrival.
+  function streamFocus() {
+    if (mode === 'walk') {
+      const ahead = 70;
+      return [
+        { x: walkPos.x, y: 0, z: walkPos.z },
+        { x: walkPos.x + Math.sin(walkYaw) * ahead, y: 0, z: walkPos.z + Math.cos(walkYaw) * ahead },
+      ];
+    }
+    const points = [{ x: target.x, y: 0, z: target.z }];
+    if (flight) points.unshift({ x: flight.toTarget.x, y: 0, z: flight.toTarget.z });
+    return points;
+  }
+
   async function loadTimeline(layout) {
     timeline = layout;
     addEraMileposts(layout.eraSpans);
@@ -840,30 +960,15 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
       monumentEntries.set(entry.id, { entry, plinth });
 
       if (entry.built && entry.part?.gltfUrl) {
-        try {
-          const model = await loadPartModel(entry.part.gltfUrl);
-          model.position.set(entry.position.x, 0, entry.position.z);
-          model.rotation.y = entry.facingYaw;
-          model.userData = { id: entry.id, kind: 'built' };
-          model.traverse((obj) => {
-            if (obj.isMesh) {
-              obj.userData = { id: entry.id, kind: 'built' };
-              pickTargets.push(obj);
-            }
-          });
-          scene.add(model);
-          const box = new THREE.Box3().setFromObject(model);
-          const h = Math.max(10, box.max.y - box.min.y);
-          builtGroups.set(entry.id, { group: model, center: entry.position, height: h });
-          plateEls.set(entry.id, makePlate(entry));
-        } catch (err) {
-          console.error(`Failed loading ${entry.id}:`, err);
-        }
+        registerBuilt(entry);
       } else {
         const ped = addOpenSurveyPedestal(entry);
         openPedestals.set(entry.id, ped);
       }
     }
+    // Bring in the monuments around the camera (nearest first, within the device budget) before returning.
+    streamer.update(streamFocus());
+    await streamer.whenIdle();
   }
 
   // Live architectural survey beacons (bronze survey tripod + golden beacon for active desk builds)
@@ -980,7 +1085,7 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     e.preventDefault();
     flight = null;
     if (mode === 'orbit') {
-      sphRadius = THREE.MathUtils.clamp(sphRadius * (1 + e.deltaY * 0.0012), 20, 640);
+      sphRadius = THREE.MathUtils.clamp(sphRadius * (1 + e.deltaY * 0.0012), 20, MAX_ORBIT_RADIUS);
       syncCamera();
     } else {
       stepWalk(-Math.sign(e.deltaY) * 6, 0);
@@ -995,7 +1100,17 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
   window.addEventListener('resize', resize);
 
   const proj = new THREE.Vector3();
-  function projectToOverlay(el, worldX, worldY, worldZ, maxDist = 700) {
+  const plateSizes = new WeakMap();
+  function plateSize(el) {
+    let size = plateSizes.get(el);
+    if (!size || !size.w) {
+      size = { w: el.offsetWidth, h: el.offsetHeight };
+      plateSizes.set(el, size);
+    }
+    return size;
+  }
+
+  function projectToOverlay(el, worldX, worldY, worldZ, maxDist = 700, keepInside = false) {
     const w = renderer.domElement.clientWidth;
     const h = renderer.domElement.clientHeight;
     proj.set(worldX, worldY, worldZ);
@@ -1006,8 +1121,18 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
       el.style.pointerEvents = 'none';
       return;
     }
-    const x = (proj.x * 0.5 + 0.5) * w;
-    const y = (-proj.y * 0.5 + 0.5) * h;
+    let x = (proj.x * 0.5 + 0.5) * w;
+    let y = (-proj.y * 0.5 + 0.5) * h;
+    if (keepInside) {
+      // The plate hangs above its anchor; when the anchor is at or past the top edge (a close-up of
+      // a tall monument) pin the plate just inside the canvas instead of letting it be cut off.
+      const size = plateSize(el);
+      if (x > -size.w * 0.5 && x < w + size.w * 0.5) {
+        const halfW = Math.min(size.w * 0.5, w * 0.5 - 4);
+        x = THREE.MathUtils.clamp(x, halfW + 4, w - halfW - 4);
+      }
+      if (y > -h * 0.5) y = Math.max(y, size.h + 6);
+    }
     el.style.opacity = '1';
     el.style.pointerEvents = 'auto';
     el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
@@ -1017,7 +1142,7 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     for (const [id, entry] of builtGroups.entries()) {
       const el = plateEls.get(id);
       if (!el || !entry.group.visible) continue;
-      projectToOverlay(el, entry.center.x, entry.height + 3.2, entry.center.z, 760);
+      projectToOverlay(el, entry.center.x, entry.height + 3.2, entry.center.z, 900, id === selectedId);
     }
     for (const [id, bg] of activeBeacons.entries()) {
       const el = activeBeaconPlates.get(id);
@@ -1064,10 +1189,33 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
       if (r.progress >= 1) risingModels.splice(i, 1);
     }
 
+    // Re-plan which monuments are resident a few times a second, sooner after a camera move.
+    streamClock += 1;
+    if (streamClock > 15 && (streamDirty || streamClock > 60)) {
+      streamClock = 0;
+      streamDirty = false;
+      streamer.update(streamFocus());
+    }
+
     renderer.render(scene, camera);
     updatePlates();
     raf = requestAnimationFrame(tick);
   }
+
+  function getStats() {
+    return {
+      tier: profile.tier,
+      pixelRatio: renderer.getPixelRatio(),
+      shadowMapSize: profile.shadowMapSize,
+      maxTextureSize: profile.maxTextureSize,
+      pointLights: 0,
+      lightPositions: 0,
+      pieces: streamer.stats(),
+      render: { ...renderer.info.render },
+      memory: { ...renderer.info.memory },
+    };
+  }
+  window.__viewerStats = getStats;
 
   resize();
   focusOverview({ instant: true });
@@ -1083,8 +1231,12 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     selectItem,
     stepWalk,
     setLiveConstruction,
+    getStats,
     dispose() {
       cancelAnimationFrame(raf);
+      for (const id of builtGroups.keys()) unloadPiece(id);
+      proxyGeo.dispose();
+      proxyMat.dispose();
       envGolden.dispose();
       envDusk.dispose();
       pmrem.dispose();

@@ -1,36 +1,39 @@
 // Application controller for Vanished Landmarks: 4D Time Machine.
 // Zero innerHTML usage: all text rendered via textContent.
-import { createCityViewer } from './viewer3d.js';
+import { createTimelineViewer } from './viewer3d.js';
+import { buildTimelineLayout } from './timeline.js';
 import { claimUrl, relativeTime, slotLabel, watchActivity } from './activity.js';
 import { createPresenceController } from './presence.js';
-import { makeReplay, replayFrame } from './replay.js';
 
 const stageEl = document.getElementById('stage');
 const plateLayer = document.getElementById('plate-layer');
 const inspectorEl = document.getElementById('inspector');
-const listEl = document.getElementById('plot-list');
+const listEl = document.getElementById('monument-list');
 const creditsEl = document.getElementById('credits-list');
-const boxCreditsEl = document.getElementById('box-credits-list');
-const statsEl = document.getElementById('city-stats');
-const tierFilterEl = document.getElementById('tier-filter');
+const statsEl = document.getElementById('archive-stats');
+const eraFilterEl = document.getElementById('era-filter');
 const modeOrbitBtn = document.getElementById('mode-orbit');
 const modeWalkBtn = document.getElementById('mode-walk');
 const walkControlsEl = document.getElementById('walk-controls');
-const skyBtn = document.getElementById('sky-toggle');
+const lightingBtn = document.getElementById('lighting-toggle');
+const overviewBtn = document.getElementById('btn-overview');
+const builtChipsEl = document.getElementById('built-chips');
+const eraJumpChipsEl = document.getElementById('era-jump-chips');
+const eraRangeEl = document.getElementById('era-range');
+const eraPrevBtn = document.getElementById('era-prev');
+const eraNextBtn = document.getElementById('era-next');
+const scrubberCaptionEl = document.getElementById('scrubber-caption');
+const hudEraEl = document.getElementById('hud-era');
+const hudTitleEl = document.getElementById('hud-title');
 const liveToggle = document.getElementById('live-toggle');
 const liveStatusEl = document.getElementById('live-status');
 const presenceToggle = document.getElementById('presence-toggle');
-const replayBarEl = document.getElementById('replay-bar');
-const replayRangeEl = document.getElementById('replay-range');
-const replayPlayBtn = document.getElementById('replay-play');
-const replayCaptionEl = document.getElementById('replay-caption');
 
 let indexData = null;
+let timeline = null;
+let selectedId = null;
 let liveMap = new Map();
 let duskMode = false;
-let replayData = null;
-let replayPlaying = false;
-let replayTimer = null;
 
 function contributorHref(handle, projectSlug = 'vanished-landmarks') {
   const h = String(handle || '').trim();
@@ -58,139 +61,228 @@ function el(tag, className, text) {
   return node;
 }
 
-const viewer = createCityViewer({
+const viewer = createTimelineViewer({
   container: stageEl,
   plateLayer,
-  onSelect: (id) => selectPlot(id, { push: true }),
+  onSelect: (id) => selectMonument(id, { fly: true, push: true }),
 });
 
-function selectPlot(id, { frame = false, push = false } = {}) {
-  const item = indexData?.items.find((it) => it.id === id);
-  if (!item) return false;
+function setOrbitModeUI() {
+  modeOrbitBtn.classList.add('is-active');
+  modeWalkBtn.classList.remove('is-active');
+  walkControlsEl.hidden = true;
+}
+
+function syncActiveUI(entry) {
+  eraRangeEl.value = String(entry.timelineIndex);
+  scrubberCaptionEl.textContent = `${entry.yearLabel} · ${entry.era.label} · ${entry.displayTitle}`;
+  hudEraEl.textContent = `${entry.yearLabel} · ${entry.era.label} · ${entry.location}`;
+  hudTitleEl.textContent = entry.displayTitle;
+
+  for (const chip of builtChipsEl.querySelectorAll('.era-chip')) {
+    chip.classList.toggle('is-active', chip.dataset.id === entry.id);
+  }
+  for (const card of listEl.querySelectorAll('.plot-card')) {
+    card.classList.toggle('is-selected', card.dataset.id === entry.id);
+  }
+}
+
+function selectMonument(id, { fly = false, instant = false, push = false } = {}) {
+  const entry = timeline?.byId.get(id);
+  if (!entry) return false;
+  selectedId = id;
   const hash = `#${id}`;
   if (push && window.location.hash !== hash) window.history.pushState(null, '', hash);
   viewer.selectItem(id);
-  if (frame) viewer.focusPlot(id, item.geometry?.height_m);
-  renderInspector(item);
+  if (fly) {
+    setOrbitModeUI();
+    viewer.focusMonument(id, { instant });
+  }
+  syncActiveUI(entry);
+  renderInspector(entry);
   return true;
 }
 
-function selectDefaultPlot() {
-  const first = indexData.items.find((item) => item.built) ?? indexData.items[0];
-  if (first) selectPlot(first.id);
+function selectDefaultMonument() {
+  if (!timeline) return;
+  // Prefer Crystal Palace (1851, center of the promenade) or the first built monument
+  const preferred = timeline.byId.get('p002')?.built
+    ? timeline.byId.get('p002')
+    : (timeline.ordered.find((e) => e.built) ?? timeline.ordered[0]);
+  if (preferred) selectMonument(preferred.id, { fly: true, instant: true });
 }
 
-function restorePlotFromHash() {
-  return selectPlot(window.location.hash.slice(1), { frame: true });
+function restoreMonumentFromHash() {
+  const id = window.location.hash.slice(1);
+  if (!id || !timeline?.byId.has(id)) return false;
+  return selectMonument(id, { fly: true });
 }
 
 window.addEventListener('hashchange', () => {
-  if (!indexData) return;
-  if (window.location.hash) {
-    restorePlotFromHash();
+  if (!timeline) return;
+  if (window.location.hash && timeline.byId.has(window.location.hash.slice(1))) {
+    restoreMonumentFromHash();
   } else {
-    viewer.focusPreset('skyline');
-    selectDefaultPlot();
+    viewer.focusOverview();
   }
 });
 
-function renderInspector(item) {
+function renderTimelineControls() {
+  if (!timeline) return;
+  eraRangeEl.min = '0';
+  eraRangeEl.max = String(Math.max(0, timeline.ordered.length - 1));
+
+  // Clickable chips for built landmarks in chronological order
+  builtChipsEl.replaceChildren();
+  const builtEntries = timeline.ordered.filter((e) => e.built);
+  for (const entry of builtEntries) {
+    const chip = el('button', 'era-chip');
+    chip.type = 'button';
+    chip.dataset.id = entry.id;
+    const dot = el('span', 'chip-dot');
+    dot.style.background = entry.era.colorHex;
+    const label = el('span', '', `${entry.shortYear} · ${entry.shortName}`);
+    chip.append(dot, label);
+    chip.addEventListener('click', () => selectMonument(entry.id, { fly: true, push: true }));
+    builtChipsEl.appendChild(chip);
+  }
+  if (!builtEntries.length) {
+    builtChipsEl.appendChild(el('span', 'dock-label', 'No reconstructed monuments yet'));
+  }
+
+  // Era quick-jump buttons
+  eraJumpChipsEl.replaceChildren();
+  for (const span of timeline.eraSpans) {
+    if (!span.count) continue;
+    const btn = el('button', 'era-mini-btn', span.label);
+    btn.type = 'button';
+    btn.title = `${span.rangeLabel} (${span.count} monuments)`;
+    btn.addEventListener('click', () => {
+      const target = span.members.find((m) => m.built) ?? span.members[0];
+      if (target) selectMonument(target.id, { fly: true, push: true });
+    });
+    eraJumpChipsEl.appendChild(btn);
+  }
+}
+
+function renderInspector(entry) {
   inspectorEl.replaceChildren();
-  const title = item.part?.title ?? item.title;
 
   const head = el('div', 'insp-head');
-  head.append(
-    el('span', 'insp-id', `${item.id.toUpperCase()} · ROW ${item.grid.row + 1} COL ${item.grid.col + 1}`),
-    el('span', `badge badge-${item.tier}`, item.tier),
+  head.appendChild(el('span', 'insp-id', `${entry.id.toUpperCase()} · ${entry.yearLabel}`));
+  const badges = el('div', 'insp-badges');
+  badges.append(
+    el('span', `badge ${entry.built ? 'badge-built' : 'badge-open'}`, entry.built ? 'Reconstructed' : 'Open'),
+    el('span', `badge badge-${entry.tier}`, entry.tier),
   );
+  head.appendChild(badges);
   inspectorEl.appendChild(head);
-  inspectorEl.appendChild(el('h3', 'insp-title', title));
 
-  if (item.preview) {
+  inspectorEl.appendChild(el('h3', 'insp-title', entry.displayTitle));
+  inspectorEl.appendChild(el('p', 'insp-context', `${entry.era.label} · ${entry.location}`));
+
+  if (entry.preview) {
     const img = document.createElement('img');
     img.className = 'insp-preview';
-    img.src = item.preview;
-    img.alt = `${title} preview`;
+    img.src = entry.preview;
+    img.alt = `${entry.displayTitle} architectural blueprint`;
     inspectorEl.appendChild(img);
   }
 
-  inspectorEl.appendChild(el('p', 'insp-summary', item.part?.note ?? item.detail.summary));
+  inspectorEl.appendChild(el('p', 'insp-summary', entry.part?.note ?? entry.detail.summary));
 
   const meta = el('dl', 'insp-meta');
   const addRow = (k, v) => {
     meta.append(el('dt', '', k), el('dd', '', v));
   };
-  addRow('Height band', `${item.height_band.min_m} to ${item.height_band.max_m} m`);
-  addRow('Effort', `${item.detail.effort.model} effort (~${item.detail.effort.minutes} min)`);
-  if (item.built && item.geometry) {
-    const maker = item.builder || '~towers-seed';
+  addRow('Era', `${entry.era.label} (${entry.yearLabel})`);
+  addRow('Location', entry.location);
+  addRow('Architecture', entry.architecturalStyle);
+  addRow('Historical status', entry.historicalStatus);
+  addRow('Archive status', entry.built ? 'Reconstructed in 3D' : 'Open commission');
+
+  if (entry.built && entry.geometry) {
+    const maker = entry.builder || 'archive-builder';
     const makerDd = el('dd', '');
     makerDd.appendChild(makeLink(contributorHref(maker, 'vanished-landmarks'), maker, 'credit-link'));
-    meta.append(el('dt', '', 'Maker'), makerDd);
-    addRow('Height', `${item.geometry.height_m} m`);
-    addRow('Geometry', `${item.geometry.triangles.toLocaleString()} tris · ${item.geometry.materials} PBR mats`);
-    addRow('Off-axis surface', `${(item.geometry.off_axis_area_share * 100).toFixed(1)}% · ${item.geometry.distinct_normals} normals`);
-    addRow('Bundle size', `${(item.part.total_bytes / 1024).toFixed(1)} KB (${item.part.licence})`);
+    meta.append(el('dt', '', 'Reconstructed by'), makerDd);
+    addRow('Height', `${entry.geometry.height_m} m`);
+    addRow('Geometry', `${entry.geometry.triangles.toLocaleString()} tris · ${entry.geometry.materials} PBR mats`);
+    addRow('Bundle', `${(entry.part.total_bytes / 1024).toFixed(1)} KB (${entry.part.licence})`);
   } else {
-    const liveRow = liveMap.get(item.id);
-    if (liveRow) addRow('Desk status', slotLabel(liveRow));
-    addRow('Footprint', '29 × 29 m inside 30 × 30 m lot');
+    const liveRow = liveMap.get(entry.id);
+    if (liveRow) addRow('Desk activity', slotLabel(liveRow));
+    addRow('Height envelope', `${entry.height_band.min_m} to ${entry.height_band.max_m} m`);
+    addRow('Estimated effort', `${entry.detail.effort.model} (~${entry.detail.effort.minutes} min)`);
   }
   inspectorEl.appendChild(meta);
 
   const actions = el('div', 'insp-actions');
-  const focusBtn = el('button', 'btn btn-secondary', 'Frame plot');
-  focusBtn.type = 'button';
-  focusBtn.addEventListener('click', () => viewer.focusPlot(item.id, item.geometry?.height_m));
-  actions.appendChild(focusBtn);
+  const flyBtn = el('button', 'btn', 'Fly to monument');
+  flyBtn.type = 'button';
+  flyBtn.addEventListener('click', () => {
+    setOrbitModeUI();
+    viewer.focusMonument(entry.id);
+  });
+  actions.appendChild(flyBtn);
 
-  if (!item.built) {
+  if (!entry.built) {
     const claim = document.createElement('a');
     claim.className = 'btn btn-primary';
-    claim.href = claimUrl(item.id);
+    claim.href = claimUrl(entry.id);
     claim.target = '_blank';
     claim.rel = 'noopener noreferrer';
-    claim.textContent = 'Claim plot ticket';
+    claim.textContent = 'Claim reconstruction ticket';
     actions.appendChild(claim);
   }
   inspectorEl.appendChild(actions);
 
-  const needsHead = el('h4', 'insp-sub', 'Ticket requirements');
+  const needsHead = el('h4', 'insp-sub', 'Reconstruction requirements');
   const ul = el('ul', 'insp-needs');
-  for (const n of item.detail.needs) {
+  for (const n of entry.detail.needs) {
     ul.appendChild(el('li', '', n));
   }
   inspectorEl.append(needsHead, ul);
 }
 
 function renderList() {
-  if (!indexData) return;
-  const filter = tierFilterEl.value;
+  if (!timeline) return;
+  const filter = eraFilterEl.value;
   listEl.replaceChildren();
-  for (const item of indexData.items) {
-    if (filter === 'built' && !item.built) continue;
-    if (filter === 'open' && item.built) continue;
-    if (['starter', 'standard', 'showcase'].includes(filter) && item.tier !== filter) continue;
 
-    const card = el('button', `plot-card ${item.built ? 'is-built' : 'is-open'}`);
+  for (const entry of timeline.ordered) {
+    if (filter === 'built' && !entry.built) continue;
+    if (filter === 'open' && entry.built) continue;
+    if (['ancient', 'classical-medieval', 'nineteenth', 'twentieth'].includes(filter) && entry.era.id !== filter) continue;
+    if (['starter', 'standard', 'showcase'].includes(filter) && entry.tier !== filter) continue;
+
+    const card = el('button', `plot-card ${entry.built ? 'is-built' : 'is-open'}`);
     card.type = 'button';
+    card.dataset.id = entry.id;
+    card.style.setProperty('--era-color', entry.era.colorHex);
+    if (entry.id === selectedId) card.classList.add('is-selected');
+
     const top = el('div', 'card-top');
     top.append(
-      el('span', 'card-id', item.id.toUpperCase()),
-      el('span', `badge badge-${item.tier}`, item.tier),
+      el('span', 'card-id', `${entry.yearLabel} · ${entry.id.toUpperCase()}`),
+      el('span', `badge ${entry.built ? 'badge-built' : `badge-${entry.tier}`}`, entry.built ? 'Reconstructed' : entry.tier),
     );
     card.appendChild(top);
-    card.appendChild(el('div', 'card-title', item.part?.title ?? item.title));
-    const subText = item.built
-      ? `${item.builder} · ${item.geometry?.height_m ?? 0} m · ${(item.geometry?.triangles ?? 0).toLocaleString()} tris`
-      : `${item.detail.effort.model} effort · ${item.height_band.min_m}–${item.height_band.max_m} m`;
+    card.appendChild(el('div', 'card-title', entry.displayTitle));
+    card.appendChild(el('div', 'card-loc', `${entry.location} · ${entry.historicalStatus}`));
+
+    const subText = entry.built
+      ? `${entry.builder} · ${entry.geometry?.height_m ?? 0} m · ${(entry.geometry?.triangles ?? 0).toLocaleString()} tris`
+      : `${entry.era.label} · ${entry.detail.effort.model} effort`;
     card.appendChild(el('div', 'card-sub', subText));
-    const liveRow = liveMap.get(item.id);
-    if (!item.built && liveRow) {
+
+    const liveRow = liveMap.get(entry.id);
+    if (!entry.built && liveRow) {
       card.appendChild(el('div', 'card-live', slotLabel(liveRow)));
     }
     card.addEventListener('click', () => {
-      selectPlot(item.id, { frame: true, push: true });
+      selectMonument(entry.id, { fly: true, push: true });
+      stageEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     listEl.appendChild(card);
   }
@@ -198,116 +290,86 @@ function renderList() {
 
 function renderCredits() {
   creditsEl.replaceChildren();
-  for (const entry of indexData.credits ?? []) {
+  const entries = indexData.credits ?? [];
+  if (!entries.length) {
+    creditsEl.appendChild(el('li', 'credit-row', 'Reconstructions appear here as monuments are verified and published.'));
+    return;
+  }
+  for (const entry of entries) {
     const li = el('li', 'credit-row');
     const strong = el('strong', '');
     strong.appendChild(makeLink(contributorHref(entry.handle, 'vanished-landmarks'), entry.handle, 'credit-link'));
     li.append(strong, el('span', '', ' — '));
-    (entry.towers ?? []).forEach((t, idx) => {
+    (entry.towers ?? []).forEach((m, idx) => {
       if (idx > 0) li.appendChild(el('span', '', ', '));
-      const a = makeLink(`#${encodeURIComponent(t.id)}`, `${t.id.toUpperCase()} ${t.title}`, 'credit-piece-link', false);
+      const a = makeLink(`#${encodeURIComponent(m.id)}`, `${m.id.toUpperCase()} ${m.title}`, 'credit-piece-link', false);
       a.addEventListener('click', (e) => {
         e.preventDefault();
-        selectPlot(t.id, { frame: true, push: true });
+        selectMonument(m.id, { fly: true, push: true });
       });
       li.appendChild(a);
     });
     creditsEl.appendChild(li);
   }
-
-  boxCreditsEl.replaceChildren();
-  for (const entry of indexData.box_city_credits ?? []) {
-    const li = el('li', 'credit-row');
-    const strong = el('strong', '');
-    strong.appendChild(makeLink(contributorHref(entry.handle, 'city-of-towers'), entry.handle, 'credit-link'));
-    li.append(strong, el('span', '', ` — ${entry.role} (`));
-    (entry.plots ?? []).forEach((pid, idx) => {
-      if (idx > 0) li.appendChild(el('span', '', ', '));
-      li.appendChild(makeLink(`https://towers.loopfunder.com/#${encodeURIComponent(pid)}`, pid, 'credit-piece-link'));
-    });
-    li.appendChild(el('span', '', ')'));
-    boxCreditsEl.appendChild(li);
-  }
 }
 
-function applyReplayStep(step) {
-  if (!replayData) return;
-  const frame = replayFrame(replayData, step);
-  viewer.setVisibleIds(frame.ids);
-  replayCaptionEl.textContent = frame.event
-    ? `${step} / ${replayData.events.length} · ${frame.event.id.toUpperCase()} ${frame.event.title}`
-    : `0 / ${replayData.events.length} · Empty city grid`;
-}
-
-function setupReplay() {
-  replayData = makeReplay(indexData.items);
-  if (!replayData.events.length) return;
-  replayBarEl.hidden = false;
-  replayRangeEl.max = String(replayData.events.length);
-  replayRangeEl.value = String(replayData.events.length);
-  applyReplayStep(replayData.events.length);
-
-  replayRangeEl.addEventListener('input', () => {
-    replayPlaying = false;
-    clearInterval(replayTimer);
-    replayPlayBtn.textContent = 'Play build';
-    applyReplayStep(Number(replayRangeEl.value));
-  });
-
-  replayPlayBtn.addEventListener('click', () => {
-    if (replayPlaying) {
-      replayPlaying = false;
-      clearInterval(replayTimer);
-      replayPlayBtn.textContent = 'Play build';
-      return;
-    }
-    replayPlaying = true;
-    replayPlayBtn.textContent = 'Pause';
-    let cur = 0;
-    replayRangeEl.value = '0';
-    applyReplayStep(0);
-    replayTimer = setInterval(() => {
-      cur += 1;
-      if (cur > replayData.events.length) {
-        replayPlaying = false;
-        clearInterval(replayTimer);
-        replayPlayBtn.textContent = 'Play build';
-        return;
-      }
-      replayRangeEl.value = String(cur);
-      applyReplayStep(cur);
-    }, 850);
-  });
-}
-
-// Controls
-for (const btn of document.querySelectorAll('[data-preset]')) {
-  btn.addEventListener('click', () => viewer.focusPreset(btn.dataset.preset));
-}
+// Camera, lighting & timeline controls
 modeOrbitBtn.addEventListener('click', () => {
   viewer.setMode('orbit');
-  modeOrbitBtn.classList.add('is-active');
-  modeWalkBtn.classList.remove('is-active');
-  walkControlsEl.hidden = true;
+  setOrbitModeUI();
 });
+
 modeWalkBtn.addEventListener('click', () => {
   viewer.setMode('walk');
   modeWalkBtn.classList.add('is-active');
   modeOrbitBtn.classList.remove('is-active');
   walkControlsEl.hidden = false;
 });
+
 for (const btn of document.querySelectorAll('[data-step]')) {
   btn.addEventListener('click', () => {
     const [f, s] = btn.dataset.step.split(',').map(Number);
     viewer.stepWalk(f, s);
   });
 }
-skyBtn.addEventListener('click', () => {
+
+lightingBtn.addEventListener('click', () => {
   duskMode = !duskMode;
   viewer.setLighting(duskMode);
-  skyBtn.textContent = duskMode ? 'Day sky' : 'Dusk sky';
+  lightingBtn.classList.toggle('is-dusk', duskMode);
+  lightingBtn.setAttribute('aria-pressed', String(duskMode));
+  lightingBtn.textContent = duskMode ? 'Dusk · Switch to Golden Hour' : 'Golden Hour / Dusk';
 });
-tierFilterEl.addEventListener('change', renderList);
+
+overviewBtn.addEventListener('click', () => {
+  setOrbitModeUI();
+  viewer.focusOverview();
+  hudEraEl.textContent = '4D Chronological Promenade · 600 BCE – 1985';
+  hudTitleEl.textContent = 'Full Historical Arc Overview';
+});
+
+eraRangeEl.addEventListener('input', () => {
+  if (!timeline) return;
+  const idx = Number(eraRangeEl.value);
+  const entry = timeline.ordered[idx];
+  if (entry) selectMonument(entry.id, { fly: true });
+});
+
+eraPrevBtn.addEventListener('click', () => {
+  if (!timeline) return;
+  const cur = Math.max(0, Number(eraRangeEl.value) - 1);
+  const entry = timeline.ordered[cur];
+  if (entry) selectMonument(entry.id, { fly: true, push: true });
+});
+
+eraNextBtn.addEventListener('click', () => {
+  if (!timeline) return;
+  const cur = Math.min(timeline.ordered.length - 1, Number(eraRangeEl.value) + 1);
+  const entry = timeline.ordered[cur];
+  if (entry) selectMonument(entry.id, { fly: true, push: true });
+});
+
+eraFilterEl.addEventListener('change', renderList);
 
 const activity = watchActivity({
   onUpdate(state) {
@@ -316,13 +378,14 @@ const activity = watchActivity({
     const latest = state.recent[0];
     liveStatusEl.textContent = latest
       ? `Live · ${latest.item_id.toUpperCase()} ${latest.kind} (${relativeTime(latest.at)})`
-      : 'Live · connected to desk';
+      : 'Live · connected to archive desk';
     renderList();
   },
   onOffline() {
     liveStatusEl.textContent = 'Live feed unavailable offline';
   },
 });
+
 liveToggle.addEventListener('change', () => {
   activity.setLive(liveToggle.checked);
   if (!liveToggle.checked) liveStatusEl.textContent = 'Live activity off';
@@ -330,7 +393,7 @@ liveToggle.addEventListener('change', () => {
 
 const presence = createPresenceController({
   onChange(_peers, count) {
-    liveStatusEl.textContent = count > 0 ? `${count} exploring now` : 'Presence active';
+    liveStatusEl.textContent = count > 0 ? `${count} exploring the timeline now` : 'Presence active';
   },
 });
 presenceToggle.addEventListener('change', () => presence.enable(presenceToggle.checked));
@@ -338,16 +401,20 @@ presenceToggle.addEventListener('change', () => presence.enable(presenceToggle.c
 async function init() {
   const res = await fetch('./parts/index.json');
   indexData = await res.json();
-  statsEl.textContent = `${indexData.counts.built} built · ${indexData.counts.open} open in wave 1 · ${indexData.counts.city_plots_total} total city plots`;
+  timeline = buildTimelineLayout(indexData.items);
+
+  statsEl.textContent = `${indexData.counts.built} reconstructed in 3D · ${indexData.counts.open} open historical commissions · 4 eras (600 BCE – 1985)`;
+  renderTimelineControls();
   renderList();
   renderCredits();
-  setupReplay();
-  if (!restorePlotFromHash()) selectDefaultPlot();
-  await viewer.loadIndex(indexData);
+
+  await viewer.loadTimeline(timeline);
+  if (!restoreMonumentFromHash()) selectDefaultMonument();
+
   liveToggle.checked = true;
   activity.setLive(true);
 }
 
 init().catch((err) => {
-  statsEl.textContent = `Could not load city index: ${err.message}`;
+  statsEl.textContent = `Could not load monument archive: ${err.message}`;
 });

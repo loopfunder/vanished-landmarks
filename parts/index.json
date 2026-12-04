@@ -4,11 +4,34 @@
   "generated_by": "tools/registry/build-parts-index.mjs",
   "counts": {
     "total": 30,
-    "built": 0,
-    "open": 30,
+    "built": 3,
+    "open": 27,
     "city_plots_total": 120
   },
-  "credits": [],
+  "credits": [
+    {
+      "handle": "~neon-landmarks-v2",
+      "towers": [
+        {
+          "id": "p001",
+          "title": "Original Penn Station Main Waiting Room (1910)"
+        }
+      ]
+    },
+    {
+      "handle": "~neon-landmarks-hero",
+      "towers": [
+        {
+          "id": "p002",
+          "title": "The Crystal Palace Transept (1851)"
+        },
+        {
+          "id": "p003",
+          "title": "Great Library of Alexandria Portico (c. 250 BCE)"
+        }
+      ]
+    }
+  ],
   "box_city_credits": [
     {
       "handle": "@msanchezgrice",
@@ -72,9 +95,9 @@
       "tier": "starter",
       "points": 5,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
-      "arrivedAt": null,
+      "built": true,
+      "builder": "~neon-landmarks-v2",
+      "arrivedAt": "2026-12-02T11:00:00Z",
       "plot_center": [
         -105,
         0,
@@ -116,8 +139,50 @@
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p001/part.gltf",
+        "metaUrl": "parts/p001/part.json",
+        "title": "Original Penn Station Main Waiting Room (1910)",
+        "note": "McKim Mead White pink travertine hall with fluted Corinthian columns, coffered vaults, bronze roof, and steel-and-glass thermal lunettes.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "45d4453d7f4d76a2bae868ca3150391f497b2fbf16f594c234243a65e88f37a7",
+        "total_bytes": 2024361
+      },
+      "geometry": {
+        "triangles": 22940,
+        "vertices": 34424,
+        "parts": 7,
+        "materials": 5,
+        "textures": 15,
+        "height_m": 26.22,
+        "surface_area_m2": 23611.39,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.1505,
+        "distinct_normals": 372,
+        "total_bytes": 2024361,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -13.954999923706055,
+            0,
+            -12.100000381469727
+          ],
+          "max": [
+            13.954999923706055,
+            26.219999313354492,
+            12.100000381469727
+          ],
+          "extent": [
+            27.90999984741211,
+            26.219999313354492,
+            24.200000762939453
+          ]
+        },
+        "fingerprint_hash": "52d32127f7c6e92df5a55088073f6a1c8274d9b857333746a05ee4791ccbd5c7"
+      }
     },
     {
       "id": "p002",
@@ -126,9 +191,9 @@
       "tier": "starter",
       "points": 5,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
-      "arrivedAt": null,
+      "built": true,
+      "builder": "~neon-landmarks-hero",
+      "arrivedAt": "2026-12-02T11:10:00Z",
       "plot_center": [
         -63,
         0,
@@ -170,8 +235,50 @@
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p002/part.gltf",
+        "metaUrl": "parts/p002/part.json",
+        "title": "The Crystal Palace Transept (1851)",
+        "note": "Joseph Paxton cast-iron and plate-glass Hyde Park transept with tiered galleries, open-web lattice trusses, sunburst fanlight, and barrel vault.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "9212d6fdbeab370c6eff2b900a7f3466064b72fc048ad4f066c29992948b6dea",
+        "total_bytes": 2071619
+      },
+      "geometry": {
+        "triangles": 20736,
+        "vertices": 34670,
+        "parts": 6,
+        "materials": 6,
+        "textures": 16,
+        "height_m": 24.15,
+        "surface_area_m2": 12358.63,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.1908,
+        "distinct_normals": 336,
+        "total_bytes": 2071619,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -13.399999618530273,
+            0,
+            -12.739999771118164
+          ],
+          "max": [
+            13.399999618530273,
+            24.149999618530273,
+            12.739999771118164
+          ],
+          "extent": [
+            26.799999237060547,
+            24.149999618530273,
+            25.479999542236328
+          ]
+        },
+        "fingerprint_hash": "a934d8c847a4a0394340413a2ee18bb22c42c105e8cfe7d59b7edec1e7835456"
+      }
     },
     {
       "id": "p003",
@@ -180,9 +287,9 @@
       "tier": "starter",
       "points": 5,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
-      "arrivedAt": null,
+      "built": true,
+      "builder": "~neon-landmarks-hero",
+      "arrivedAt": "2026-12-02T11:20:00Z",
       "plot_center": [
         -21,
         0,
@@ -224,8 +331,50 @@
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p003/part.gltf",
+        "metaUrl": "parts/p003/part.json",
+        "title": "Great Library of Alexandria Portico (c. 250 BCE)",
+        "note": "Ptolemaic weathered-limestone colonnade with 16 fluted Ionic volute columns, stepped crepidoma, scroll-hall alcoves, pediment, and terracotta roof.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "8ee0434c3652c9695e0c5e945ebbe6dcb46bf539da9f61499f9faf2c9926647c",
+        "total_bytes": 1988586
+      },
+      "geometry": {
+        "triangles": 22332,
+        "vertices": 31354,
+        "parts": 6,
+        "materials": 5,
+        "textures": 15,
+        "height_m": 20.4,
+        "surface_area_m2": 15503.58,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.1579,
+        "distinct_normals": 366,
+        "total_bytes": 1988586,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -13.399999618530273,
+            0,
+            -11.649999618530273
+          ],
+          "max": [
+            13.399999618530273,
+            20.399999618530273,
+            11.649999618530273
+          ],
+          "extent": [
+            26.799999237060547,
+            20.399999618530273,
+            23.299999237060547
+          ]
+        },
+        "fingerprint_hash": "ae3f4b894d4bb5e7010b7da587e00118eb46daf6df3c7709054614f1869b819c"
+      }
     },
     {
       "id": "p004",

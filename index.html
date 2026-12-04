@@ -11,8 +11,8 @@
   <header class="topbar">
     <div class="brand">Vanished Landmarks: 4D Time Machine</div>
     <nav class="nav-links">
-      <a href="#city-model">3D archive</a>
-      <a href="#plots">All 30 monuments</a>
+      <a href="#time-machine">4D Promenade</a>
+      <a href="#monuments">All 30 monuments</a>
       <a href="#credits">Credits</a>
       <a href="https://loopfunder.com/help-build/vanished-landmarks" target="_blank" rel="noopener">Contribute on Loopfunder</a>
       <a href="./docs/FORMAT.md">Format</a>
@@ -22,13 +22,14 @@
 
   <section class="hero">
     <div>
-      <p class="eyebrow">4D Lost Historical Monuments Archive</p>
-      <h1>Vanished landmarks, reconstructed in Blender.</h1>
+      <p class="eyebrow">4D Chronological Lost Monuments Archive</p>
+      <h1>Walk through 2,600 years of vanished architecture.</h1>
       <p>
-        Historically grounded 3D reconstructions of lost architectural wonders, from the 1851 Crystal Palace
-        and 1910 Original Penn Station to the Great Library of Alexandria, built as PBR glTF 2.0 bundles.
+        Explore historically grounded 3D Blender reconstructions along a curved chronological promenade —
+        spanning from the Great Library of Alexandria and 1851 Crystal Palace to 1910 Original Penn Station,
+        built as baked PBR glTF 2.0 museum bundles.
       </p>
-      <div id="city-stats" class="stats-pill">Loading monument archive...</div>
+      <div id="archive-stats" class="stats-pill">Loading 4D monument archive...</div>
     </div>
     <picture>
       <source media="(max-width: 640px)" srcset="./shots/world-mobile.jpg">
@@ -36,19 +37,14 @@
     </picture>
   </section>
 
-  <main id="city-model" class="workspace">
+  <main id="time-machine" class="workspace">
     <section class="viewer-card">
       <div class="toolbar">
         <div class="toolbar-group">
           <button id="mode-orbit" class="btn is-active" type="button">Orbit</button>
-          <button id="mode-walk" class="btn" type="button">Walk avenues</button>
-          <button id="sky-toggle" class="btn" type="button">Dusk sky</button>
-        </div>
-        <div class="toolbar-group">
-          <button class="btn" type="button" data-preset="skyline">Skyline</button>
-          <button class="btn" type="button" data-preset="avenue">Avenue</button>
-          <button class="btn" type="button" data-preset="belfry">Belfry</button>
-          <button class="btn" type="button" data-preset="high">Overview</button>
+          <button id="mode-walk" class="btn" type="button">Walk Timeline</button>
+          <button id="lighting-toggle" class="btn" type="button" aria-pressed="false">Golden Hour / Dusk</button>
+          <button id="btn-overview" class="btn" type="button">Overview</button>
         </div>
         <div id="walk-controls" class="toolbar-group" hidden>
           <button class="btn" type="button" data-step="8,0">Step forward</button>
@@ -61,12 +57,36 @@
       <div class="stage-wrap">
         <div id="stage"></div>
         <div id="plate-layer"></div>
+        <div class="stage-hud" id="stage-hud" aria-live="polite">
+          <span class="hud-era" id="hud-era">4D Promenade</span>
+          <strong class="hud-title" id="hud-title">Loading chronological archive…</strong>
+        </div>
       </div>
 
-      <div id="replay-bar" class="replay-bar" hidden>
-        <button id="replay-play" class="btn" type="button">Play build</button>
-        <input id="replay-range" type="range" min="0" max="6" value="6" aria-label="Build timeline">
-        <span id="replay-caption">All towers shown</span>
+      <div class="timeline-dock">
+        <div class="timeline-chips-row">
+          <span class="dock-label">Reconstructed</span>
+          <div id="built-chips" class="chip-strip"></div>
+        </div>
+
+        <div class="timeline-scrubber">
+          <button id="era-prev" class="btn btn-icon" type="button" aria-label="Previous monument in time">◀</button>
+          <div class="scrubber-track-wrap">
+            <input id="era-range" type="range" min="0" max="29" value="0" aria-label="4D Era Timeline Scrubber">
+            <div class="scrubber-ticks">
+              <span>600 BCE · Ancient</span>
+              <span>1–1699 · Classical &amp; Medieval</span>
+              <span>1800s · 19th Century</span>
+              <span>1900s · 20th Century</span>
+            </div>
+          </div>
+          <button id="era-next" class="btn btn-icon" type="button" aria-label="Next monument in time">▶</button>
+        </div>
+
+        <div class="timeline-readout">
+          <span id="scrubber-caption">Select a monument or scrub across 2,600 years</span>
+          <div id="era-jump-chips" class="era-jump-strip"></div>
+        </div>
       </div>
 
       <div class="live-strip">
@@ -77,26 +97,33 @@
     </section>
 
     <aside id="inspector" class="inspector" aria-live="polite">
-      <p>Select any reconstructed monument or open commission to inspect its dimensions and ticket.</p>
+      <p>Select any reconstructed monument or survey pedestal along the promenade to inspect its era, context, and archive ticket.</p>
     </aside>
   </main>
 
-  <section id="plots" class="section">
+  <section id="monuments" class="section">
     <div class="section-head">
-      <h2>Opening 30 monuments</h2>
-      <label>
+      <div>
+        <h2>Chronological Catalogue · 30 Vanished Monuments</h2>
+        <p class="section-sub">Ordered from Ancient Mesopotamia (c. 600 BCE) to late 20th-century Kowloon (1985).</p>
+      </div>
+      <label class="filter-label">
         Filter:
-        <select id="tier-filter">
-          <option value="all">All 30 monuments</option>
-          <option value="built">Reconstructed monuments</option>
-          <option value="open">Open tickets</option>
-          <option value="starter">Starter (light effort)</option>
-          <option value="standard">Standard (standard effort)</option>
-          <option value="showcase">Showcase (heavy effort)</option>
+        <select id="era-filter">
+          <option value="all">All 30 monuments (chronological)</option>
+          <option value="built">Reconstructed in 3D</option>
+          <option value="open">Open commissions</option>
+          <option value="ancient">Ancient World (600–1 BCE)</option>
+          <option value="classical-medieval">Classical &amp; Medieval (1–1699)</option>
+          <option value="nineteenth">19th Century (1800–1899)</option>
+          <option value="twentieth">20th Century (1900–1999)</option>
+          <option value="starter">Starter tier</option>
+          <option value="standard">Standard tier</option>
+          <option value="showcase">Showcase tier</option>
         </select>
       </label>
     </div>
-    <div id="plot-list" class="plot-grid"></div>
+    <div id="monument-list" class="plot-grid"></div>
   </section>
 
   <section id="credits" class="section">
@@ -107,7 +134,6 @@
       <div class="credits-box">
         <h3>Reconstruction builders</h3>
         <ul id="credits-list"></ul>
-        <ul id="box-credits-list" hidden></ul>
       </div>
     </div>
   </section>

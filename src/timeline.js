@@ -1,5 +1,6 @@
 // 4D Chronological Timeline Promenade layout & historical metadata for Vanished Landmarks.
 // Places all landmarks in chronological order along a sweeping museum-grade curved promenade.
+import { fitOrbitToPoints, framingScale } from './piece-budget.js';
 
 export const PROMENADE_RADIUS = 260;
 export const PROMENADE_SPAN_RAD = (148 * Math.PI) / 180; // -74 deg (Ancient) to +74 deg (20th Century)
@@ -191,4 +192,64 @@ export function buildTimelineLayout(items) {
   });
 
   return { ordered, byId, eraSpans };
+}
+
+// Points that outline the whole promenade for the overview: the outer edge of every plinth on both
+// terraces along the arc, at ground level and at a typical monument height.
+export function arcFramePoints({ samples = 24, height = 24 } = {}) {
+  const reach = PLINTH_OFFSET + PLINTH_RADIUS;
+  const pts = [];
+  for (let i = 0; i <= samples; i++) {
+    const sp = spinePointAt(i / samples);
+    for (const side of [1, -1]) {
+      const x = sp.x + sp.radX * side * reach;
+      const z = sp.z + sp.radZ * side * reach;
+      pts.push({ x, y: 0, z }, { x, y: height, z });
+    }
+  }
+  return pts;
+}
+
+function orbitDir(theta, phi) {
+  return { x: Math.sin(phi) * Math.sin(theta), y: Math.cos(phi), z: Math.sin(phi) * Math.cos(theta) };
+}
+
+// Orbit camera for the full-arc overview. Landscape canvases keep the long-standing view across the
+// crescent. Seen that way the arc is close to 600 m wide, so an upright phone would have to back off
+// past a kilometre to fit it; instead the camera swings round to look along the arc, the ancient end
+// at the top and the 20th century nearest, and backs off exactly as far as it takes to fit both ends.
+export function planOverview({ aspect, fovDeg = 44, points = arcFramePoints(), maxRadius = 560, bottomInset = 0 } = {}) {
+  const a = Number.isFinite(aspect) && aspect > 0 ? aspect : 16 / 9;
+  const fit = framingScale(a);
+  if (a >= 1) {
+    return {
+      target: { x: 0, y: 8, z: 95 },
+      radius: Math.min(maxRadius, 420 * fit),
+      theta: 0.02,
+      phi: 1.04 - 0.16 * Math.min(1, Math.max(0, fit - 1)),
+    };
+  }
+  const theta = Math.PI / 2;
+  const phi = 0.92;
+  const dir = orbitDir(theta, phi);
+  // `bottomInset` is the share of the canvas height covered at the bottom (the caption): fit the arc
+  // into the part above it, then lower the aim point so the arc sits in that part.
+  const inset = Math.min(0.5, Math.max(0, bottomInset || 0));
+  const ty = Math.tan((fovDeg * Math.PI) / 360);
+  const free = 1 - inset;
+  const fovFree = (2 * Math.atan(ty * free) * 180) / Math.PI;
+  const solved = fitOrbitToPoints({ points, target: { x: 0, y: 8, z: 95 }, dir, fovDeg: fovFree, aspect: a / free, margin: 0.04 });
+  const target = { ...solved.target };
+  if (inset > 0) {
+    // Screen-up direction of the orbit camera.
+    const f = { x: -dir.x, y: -dir.y, z: -dir.z };
+    const rl = Math.hypot(f.z, f.x) || 1;
+    const r = { x: -f.z / rl, y: 0, z: f.x / rl };
+    const u = { x: r.y * f.z - r.z * f.y, y: r.z * f.x - r.x * f.z, z: r.x * f.y - r.y * f.x };
+    const shift = inset * ty * solved.distance;
+    target.x -= u.x * shift;
+    target.y -= u.y * shift;
+    target.z -= u.z * shift;
+  }
+  return { target, radius: solved.distance, theta, phi };
 }

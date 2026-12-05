@@ -149,6 +149,8 @@ a { color: var(--accent); }
 
 .maker-plate {
   position: absolute;
+  left: 0;
+  top: 0;
   pointer-events: auto;
   background: rgba(252, 249, 242, 0.94);
   border: 1px solid #c9b99c;
@@ -181,9 +183,31 @@ a { color: var(--accent); }
 }
 .plate-title { font-weight: 600; color: var(--ink); white-space: nowrap; }
 .plate-maker { color: var(--muted); font-size: 0.65rem; white-space: nowrap; }
+/* A label with no room for its full text collapses to its short name (see src/plate-layout.js). */
+.maker-plate.is-compact,
+.era-milepost-label.is-compact {
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+}
+.maker-plate.is-compact > *,
+.era-milepost-label.is-compact > * { display: none; }
+.maker-plate.is-compact::before,
+.era-milepost-label.is-compact::before {
+  content: attr(data-short);
+  font-weight: 600;
+  font-size: 0.62rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  max-width: 8.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.maker-plate.is-compact::before { color: var(--ink); }
 
 .era-milepost-label {
   position: absolute;
+  left: 0;
+  top: 0;
   pointer-events: auto;
   background: rgba(30, 27, 22, 0.76);
   border: 1px solid var(--era-color, #b5853b);
@@ -507,6 +531,12 @@ a { color: var(--accent); }
   flex-wrap: wrap;
 }
 .live-strip label { display: inline-flex; gap: 0.35rem; align-items: center; cursor: pointer; }
+
+/* On a phone only the selected plate carries its builder line, so the labels cover less of the scene. */
+@media (max-width: 600px) {
+  .maker-plate { font-size: 0.66rem; padding: 0.18rem 0.46rem; }
+  .maker-plate:not(.is-selected):not(.is-live) .plate-maker { display: none; }
+}
 
 @media (max-width: 960px) {
   .hero, .workspace { grid-template-columns: 1fr; }

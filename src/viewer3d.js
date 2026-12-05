@@ -4,9 +4,11 @@
 // PMREM environment reflections, smooth camera flights, Orbit and Walk Timeline modes.
 import * as THREE from '../vendor/three.mjs';
 import { disposeModel, loadPartModel } from './gltf-loader.js';
-import { PieceStreamer, framingScale, profileFromEnvironment } from './piece-budget.js';
+import { PieceStreamer, fogDensityForDistance, framingScale, profileFromEnvironment } from './piece-budget.js';
+import { createPlateOverlay } from './plate-layout.js';
 import {
   buildTimelineLayout,
+  planOverview,
   PLINTH_RADIUS,
   PROMENADE_RADIUS,
   PROMENADE_SPAN_RAD,
@@ -214,6 +216,8 @@ const MAX_OVERVIEW_RADIUS = 560;
 export function createTimelineViewer({ container, plateLayer, onSelect }) {
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(SKY_THEMES.golden.fogColor.getHex(), SKY_THEMES.golden.fogDensity);
+  let fogBase = SKY_THEMES.golden.fogDensity;
+  let orbitMaxRadius = MAX_ORBIT_RADIUS;
 
   const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.5, 2800);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -450,6 +454,11 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
 
   function syncCamera() {
     streamDirty = true;
+    // Thin the haze when pulled far back so the far end of the arc is not lost in it; it never gets
+    // thicker than the sky theme's own fog.
+    scene.fog.density = mode === 'orbit'
+      ? fogDensityForDistance(fogBase, sphRadius + 250, { minVisibility: 0.6 })
+      : fogBase;
     if (mode === 'orbit') {
       const sinP = Math.sin(sphPhi);
       camera.position.set(
@@ -502,6 +511,7 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     skyMat.uniforms.uSunDir.value.copy(dir);
 
     scene.fog.color.copy(theme.fogColor);
+    fogBase = theme.fogDensity;
     scene.fog.density = theme.fogDensity;
     scene.environment = dusk ? envDusk : envGolden;
 
@@ -535,6 +545,7 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     btn.type = 'button';
     btn.className = 'maker-plate';
     btn.dataset.id = entry.id;
+    btn.dataset.short = entry.shortName || entry.id.toUpperCase();
     const eraTag = document.createElement('span');
     eraTag.className = 'plate-era';
     eraTag.textContent = `${entry.yearLabel} · ${entry.era.label}`;
@@ -556,6 +567,7 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     div.type = 'button';
     div.className = 'era-milepost-label';
     div.style.setProperty('--era-color', eraSpan.colorHex);
+    div.dataset.short = eraSpan.label;
     const title = document.createElement('span');
     title.className = 'era-milepost-title';
     title.textContent = eraSpan.label;
@@ -783,15 +795,24 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     }
   }
 
+  // Share of the canvas height hidden behind the caption card at the bottom of the stage.
+  function hudInset() {
+    const hud = container.parentElement?.querySelector('.stage-hud');
+    const canvasRect = renderer.domElement.getBoundingClientRect();
+    if (!hud || !canvasRect.height) return 0;
+    const top = hud.getBoundingClientRect().top;
+    return THREE.MathUtils.clamp((canvasRect.bottom - top) / canvasRect.height + 0.02, 0, 0.45);
+  }
+
   function focusOverview({ instant = false } = {}) {
-    const destTarget = new THREE.Vector3(0, 8, 95);
-    // The arc is far wider than it is tall: on a portrait canvas pull back to bring more of it into
-    // view, but not so far that the camera sees past the edge of the ground disc.
-    const fit = framingScale(camera.aspect);
-    const destRadius = Math.min(MAX_OVERVIEW_RADIUS, 420 * fit);
-    const destTheta = 0.02;
-    // Look down a little more steeply when pulled back, which keeps the horizon out of the frame.
-    const destPhi = 1.04 - 0.16 * THREE.MathUtils.clamp(fit - 1, 0, 1);
+    // Landscape keeps the view across the crescent; an upright phone looks along the arc instead so
+    // that both ends fit (see planOverview in timeline.js).
+    const plan = planOverview({ aspect: camera.aspect, fovDeg: camera.fov, maxRadius: MAX_OVERVIEW_RADIUS, bottomInset: hudInset() });
+    const destTarget = new THREE.Vector3(plan.target.x, plan.target.y, plan.target.z);
+    const destRadius = plan.radius;
+    const destTheta = plan.theta;
+    const destPhi = plan.phi;
+    orbitMaxRadius = Math.max(MAX_ORBIT_RADIUS, destRadius * 1.15);
     if (instant) {
       flight = null;
       mode = 'orbit';
@@ -837,13 +858,17 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     syncCamera();
   }
 
+  // Build replay: monuments not yet built at the scrubbed moment are hidden and give their GPU
+  // memory back; scrubbing forward again streams them back in.
   function setVisibleIds(visibleSet) {
     for (const [id, entry] of builtGroups.entries()) {
       const show = !visibleSet || visibleSet.has(id);
       entry.group.visible = show;
+      streamer.setHidden(id, !show);
       const plate = plateEls.get(id);
       if (plate) plate.style.display = show ? '' : 'none';
     }
+    streamer.update(streamFocus());
   }
 
   // Stand-in for a reconstructed monument whose model is not resident: a plain stone massing block
@@ -875,6 +900,7 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     const model = await loadPartModel(entry.url, {
       maxTextureSize: profile.maxTextureSize,
       maxAnisotropy: Math.min(profile.maxAnisotropy, renderer.capabilities.getMaxAnisotropy()),
+      decodeConcurrency: profile.maxConcurrentDecodes,
     });
     if (entry.model) unloadPiece(id);
     model.userData = { ...model.userData, id, kind: 'built' };
@@ -1021,6 +1047,7 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
       activeBeacons.set(id, bg);
       const badge = document.createElement('div');
       badge.className = 'maker-plate is-live';
+      badge.dataset.short = entry.shortName || id.toUpperCase();
       const strong = document.createElement('span');
       strong.className = 'plate-title';
       strong.textContent = `${entry.shortName} · Reconstructing`;
@@ -1085,7 +1112,7 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     e.preventDefault();
     flight = null;
     if (mode === 'orbit') {
-      sphRadius = THREE.MathUtils.clamp(sphRadius * (1 + e.deltaY * 0.0012), 20, MAX_ORBIT_RADIUS);
+      sphRadius = THREE.MathUtils.clamp(sphRadius * (1 + e.deltaY * 0.0012), 20, orbitMaxRadius);
       syncCamera();
     } else {
       stepWalk(-Math.sign(e.deltaY) * 6, 0);
@@ -1100,58 +1127,54 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
   window.addEventListener('resize', resize);
 
   const proj = new THREE.Vector3();
-  const plateSizes = new WeakMap();
-  function plateSize(el) {
-    let size = plateSizes.get(el);
-    if (!size || !size.w) {
-      size = { w: el.offsetWidth, h: el.offsetHeight };
-      plateSizes.set(el, size);
-    }
-    return size;
-  }
-
-  function projectToOverlay(el, worldX, worldY, worldZ, maxDist = 700, keepInside = false) {
-    const w = renderer.domElement.clientWidth;
-    const h = renderer.domElement.clientHeight;
+  const plateOverlay = createPlateOverlay();
+  const plateItems = [];
+  let plateW = 0;
+  let plateH = 0;
+  // `rank` pushes a label down the priority order: monument plates first, then live badges, then
+  // the era mileposts, so the labels that name a monument win the space.
+  function pushPlate(id, el, worldX, worldY, worldZ, maxDist, rank = 0) {
     proj.set(worldX, worldY, worldZ);
     const dist = camera.position.distanceTo(proj);
     proj.project(camera);
-    if (proj.z > 1 || proj.z < -1 || dist > maxDist) {
-      el.style.opacity = '0';
-      el.style.pointerEvents = 'none';
+    if (dist > maxDist && id !== selectedId) {
+      plateOverlay.hide(el);
       return;
     }
-    let x = (proj.x * 0.5 + 0.5) * w;
-    let y = (-proj.y * 0.5 + 0.5) * h;
-    if (keepInside) {
-      // The plate hangs above its anchor; when the anchor is at or past the top edge (a close-up of
-      // a tall monument) pin the plate just inside the canvas instead of letting it be cut off.
-      const size = plateSize(el);
-      if (x > -size.w * 0.5 && x < w + size.w * 0.5) {
-        const halfW = Math.min(size.w * 0.5, w * 0.5 - 4);
-        x = THREE.MathUtils.clamp(x, halfW + 4, w - halfW - 4);
-      }
-      if (y > -h * 0.5) y = Math.max(y, size.h + 6);
-    }
-    el.style.opacity = '1';
-    el.style.pointerEvents = 'auto';
-    el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    plateItems.push({
+      id,
+      el,
+      x: (proj.x * 0.5 + 0.5) * plateW,
+      y: (-proj.y * 0.5 + 0.5) * plateH,
+      depth: dist + rank,
+      behind: proj.z > 1 || proj.z < -1,
+    });
   }
 
+  // All labels are laid out together each frame: the selected and nearest ones in full, nudged
+  // apart and kept inside the canvas, the rest collapsed to a short name or hidden (plate-layout.js).
   function updatePlates() {
+    plateW = renderer.domElement.clientWidth;
+    plateH = renderer.domElement.clientHeight;
+    plateItems.length = 0;
     for (const [id, entry] of builtGroups.entries()) {
       const el = plateEls.get(id);
-      if (!el || !entry.group.visible) continue;
-      projectToOverlay(el, entry.center.x, entry.height + 3.2, entry.center.z, 900, id === selectedId);
+      if (!el) continue;
+      if (!entry.group.visible) {
+        plateOverlay.hide(el);
+        continue;
+      }
+      pushPlate(id, el, entry.center.x, entry.height + 3.2, entry.center.z, 900);
     }
     for (const [id, bg] of activeBeacons.entries()) {
       const el = activeBeaconPlates.get(id);
       if (!el) continue;
-      projectToOverlay(el, bg.userData.center.x, bg.userData.height + 3.5, bg.userData.center.z, 600);
+      pushPlate(`live:${id}`, el, bg.userData.center.x, bg.userData.height + 3.5, bg.userData.center.z, 600, 2000);
     }
-    for (const item of eraMilepostEls) {
-      projectToOverlay(item.el, item.pos.x, item.pos.y, item.pos.z, 460);
-    }
+    eraMilepostEls.forEach((item, i) => {
+      pushPlate(`era:${i}`, item.el, item.pos.x, item.pos.y, item.pos.z, 460, 4000);
+    });
+    plateOverlay.apply(plateItems, { width: plateW, height: plateH, selectedId });
   }
 
   let raf = 0;

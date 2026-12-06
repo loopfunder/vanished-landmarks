@@ -7,6 +7,11 @@
   "registry": "build-parts-index.mjs",
   "slotKind": "bundle",
   "probeFile": "part.json",
+  "bundleFiles": [
+    "build.py",
+    "part.gltf",
+    "part.json"
+  ],
   "seedIds": [],
   "specs": true,
   "pages": [

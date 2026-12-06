@@ -1,9 +1,10 @@
 """Contributor export helper for City of Towers in Blender (Blender 4.0+ / 5.3 headless).
 
 Exports the current Blender scene (mesh objects only — cameras, lights, armatures, and
-animations are stripped) into a self-contained Rung 1 bundle folder `parts/<id>/`:
+animations are stripped) into a self-contained Rung 1 bundle folder `parts/<id>/` (up to 3 UTF-8 files, <= 2 MiB):
   - part.gltf  (glTF 2.0 JSON with base64 data URI buffers, zero external URIs)
   - part.json  (title, one-line note, licence CC0-1.0 or CC-BY-4.0, tool and version)
+  - build.py   (optional deterministic procedural Blender generator script)
 
 Plot-local coordinates:
   glTF Y up: X and Z in [-14.5, 14.5] m, Y = 0.0 m is the paved plot plinth.

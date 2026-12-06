@@ -1,6 +1,6 @@
 # Contributing to City of Towers in Blender
 
-Each open plot (`p004` through `p040`, skipping the six seeded plots) invites one Blender-modelled tower or civic building submitted as a two-file embedded glTF 2.0 text bundle.
+Each open plot (`p004` through `p040`, skipping the six seeded plots) invites one Blender-modelled tower or civic building submitted as an embedded glTF 2.0 text bundle (up to three UTF-8 files: `part.gltf`, `part.json`, and optional `build.py`).
 
 ## 1. Model in Blender 4 or newer
 

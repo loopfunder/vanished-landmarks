@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as THREE from '../vendor/three.mjs';
 import { buildTimelineLayout, PLINTH_RADIUS } from '../src/timeline.js';
+import { verifyPartBundle } from '../tools/desk-check/tower-part.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -56,4 +57,43 @@ test('4D Time Machine UI and thumbnails contain zero towers-blender leftovers', 
   }
   const thumb2 = readFileSync(join(ROOT, 'thumbs/slot-p002.svg'), 'utf8');
   assert.match(thumb2, /LANDMARK P002 · ERA ARCHIVE/);
+});
+
+test('verifyPartBundle accepts a 3-file bundle with build.py and rejects disallowed or excess files', () => {
+  const spec = JSON.parse(readFileSync(join(ROOT, 'desk/items/p001.json'), 'utf8')).spec;
+  const gltfText = readFileSync(join(ROOT, 'parts/p001/part.gltf'), 'utf8');
+  const metaText = readFileSync(join(ROOT, 'parts/p001/part.json'), 'utf8');
+  const buildPy = 'import bpy\n\ndef build():\n    pass\n';
+  const baseFiles = [
+    { rel: 'part.gltf', bytes: Buffer.byteLength(gltfText, 'utf8'), text: gltfText },
+    { rel: 'part.json', bytes: Buffer.byteLength(metaText, 'utf8'), text: metaText },
+  ];
+
+  const accepted3 = verifyPartBundle({
+    itemId: 'p001',
+    spec,
+    files: [...baseFiles, { rel: 'build.py', bytes: Buffer.byteLength(buildPy, 'utf8'), text: buildPy }],
+  });
+  assert.equal(accepted3.accepted, true, accepted3.reason);
+  assert.equal(accepted3.stats.file_count, 3);
+
+  const rejectedDisallowed = verifyPartBundle({
+    itemId: 'p001',
+    spec,
+    files: [...baseFiles, { rel: 'evil.html', bytes: 16, text: '<html></html>\n' }],
+  });
+  assert.equal(rejectedDisallowed.accepted, false);
+  assert.match(rejectedDisallowed.reason, /disallowed bundle file/);
+
+  const rejectedTooMany = verifyPartBundle({
+    itemId: 'p001',
+    spec,
+    files: [
+      ...baseFiles,
+      { rel: 'build.py', bytes: Buffer.byteLength(buildPy, 'utf8'), text: buildPy },
+      { rel: 'extra.json', bytes: 2, text: '{}' },
+    ],
+  });
+  assert.equal(rejectedTooMany.accepted, false);
+  assert.match(rejectedTooMany.reason, /maximum allowed is 3/);
 });

@@ -11,8 +11,8 @@
       "item_id": "{item}",
       "kind": "bundle",
       "max_bytes": 2097152,
-      "max_files": 2,
-      "description": "One City of Towers Blender building bundle under parts/p001/ through parts/p040/ containing only part.gltf and part.json (2 UTF-8 files, at most 2 MiB total). Format: docs/FORMAT.md."
+      "max_files": 3,
+      "description": "One Vanished Landmarks Blender building bundle under parts/p001/ through parts/p040/ containing build.py, part.gltf, and part.json (up to 3 UTF-8 files, at most 2 MiB total). Format: docs/FORMAT.md."
     }
   ],
   "sandbox": {

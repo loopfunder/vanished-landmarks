@@ -470,16 +470,16 @@ def build():
         seg_l = r_nave * (math.pi / segs_n) * 1.12
         cx = -r_nave * math.cos(am)
         cz = z_sp + r_nave * math.sin(am)
-        add_box(bm_glass, cx, 2.55, cz, seg_l, 17.70, 0.12, rot_y=-(am - math.pi * 0.5))
+        add_box(bm_glass, cx, 2.55, cz, seg_l, 17.70, 0.12, rot_y=(am - math.pi * 0.5))
         if i in (2, 4, 6, 8, 10, 12):
             a0 = math.pi * i / segs_n
-            add_box(bm_iron, -r_nave * math.cos(a0), 2.55, z_sp + r_nave * math.sin(a0), 0.16, 17.90, 0.18, rot_y=-(a0 - math.pi * 0.5))
+            add_box(bm_iron, -r_nave * math.cos(a0), 2.55, z_sp + r_nave * math.sin(a0), 0.16, 17.90, 0.18, rot_y=(a0 - math.pi * 0.5))
     # 7 Arched Iron Nave Ribs + Side Nave Springing Columns
     for ry in [-6.1 + k * 2.90 for k in range(7)]:
         for i in range(segs_n):
             am = math.pi * (i + 0.5) / segs_n
             seg_l = (r_nave + 0.08) * (math.pi / segs_n) * 1.14
-            add_box(bm_iron, -(r_nave + 0.06) * math.cos(am), ry, z_sp + (r_nave + 0.06) * math.sin(am), seg_l, 0.24, 0.30, rot_y=-(am - math.pi * 0.5))
+            add_box(bm_iron, -(r_nave + 0.06) * math.cos(am), ry, z_sp + (r_nave + 0.06) * math.sin(am), seg_l, 0.24, 0.30, rot_y=(am - math.pi * 0.5))
         for sx in (-1.0, 1.0):
             add_box(bm_iron, sx * 6.85, ry, 7.60, 0.26, 0.26, 10.90)
 

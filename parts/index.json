@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "project": "towers-blender",
+  "project": "vanished-landmarks",
   "generated_by": "tools/registry/build-parts-index.mjs",
   "counts": {
     "total": 30,
-    "built": 3,
-    "open": 27,
+    "built": 5,
+    "open": 25,
     "city_plots_total": 120
   },
   "credits": [
     {
-      "handle": "~neon-landmarks-v2",
+      "handle": "~monument-scribe",
       "towers": [
         {
           "id": "p001",
@@ -19,7 +19,7 @@
       ]
     },
     {
-      "handle": "~neon-landmarks-hero",
+      "handle": "~archive-drafter",
       "towers": [
         {
           "id": "p002",
@@ -28,6 +28,19 @@
         {
           "id": "p003",
           "title": "Great Library of Alexandria Portico (c. 250 BCE)"
+        }
+      ]
+    },
+    {
+      "handle": "~archive-builder",
+      "towers": [
+        {
+          "id": "p004",
+          "title": "Sutro Baths Conservatory (1896)"
+        },
+        {
+          "id": "p005",
+          "title": "Old London Bridge Gatehouse Span (c. 1600)"
         }
       ]
     }
@@ -96,7 +109,7 @@
       "points": 5,
       "family": "tide-gauge",
       "built": true,
-      "builder": "~neon-landmarks-v2",
+      "builder": "~monument-scribe",
       "arrivedAt": "2026-12-02T11:00:00Z",
       "plot_center": [
         -105,
@@ -123,7 +136,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p001.svg",
+      "preview": "shots/parts/p001.jpg",
       "detail": {
         "summary": "McKim, Mead & White pink travertine Roman bathhouse hall with colossal Corinthian columns, coffered vaults, and soaring clerestory steel-and-glass lunettes.",
         "tier": "starter",
@@ -192,7 +205,7 @@
       "points": 5,
       "family": "tide-gauge",
       "built": true,
-      "builder": "~neon-landmarks-hero",
+      "builder": "~archive-drafter",
       "arrivedAt": "2026-12-02T11:10:00Z",
       "plot_center": [
         -63,
@@ -219,7 +232,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p002.svg",
+      "preview": "shots/parts/p002.jpg",
       "detail": {
         "summary": "Joseph Paxton cast-iron and plate-glass vaulted exhibition transept in Hyde Park with tiered galleries and iron lattice ribs.",
         "tier": "starter",
@@ -288,7 +301,7 @@
       "points": 5,
       "family": "tide-gauge",
       "built": true,
-      "builder": "~neon-landmarks-hero",
+      "builder": "~archive-drafter",
       "arrivedAt": "2026-12-02T11:20:00Z",
       "plot_center": [
         -21,
@@ -315,7 +328,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p003.svg",
+      "preview": "shots/parts/p003.jpg",
       "detail": {
         "summary": "Ptolemaic limestone colonnade with fluted Ionic columns, carved frieze, stepped podium, and recessed scroll-hall alcoves.",
         "tier": "starter",
@@ -383,8 +396,8 @@
       "tier": "starter",
       "points": 5,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~archive-builder",
       "arrivedAt": null,
       "plot_center": [
         21,
@@ -411,7 +424,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p004.svg",
+      "preview": "shots/parts/p004.jpg",
       "detail": {
         "summary": "San Francisco cliffside iron-and-glass bathhouse pavilion with terraced saltwater pool decks, classical gables, and timber promenade trusses.",
         "tier": "starter",
@@ -427,8 +440,50 @@
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p004/part.gltf",
+        "metaUrl": "parts/p004/part.json",
+        "title": "Sutro Baths Conservatory (1896)",
+        "note": "San Francisco cliffside Victorian iron-and-glass bathhouse pavilion with basalt seawall, terraced saltwater pools, classical sandstone pediment, and redwood galleries.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "2c09fd5a8e7c673975d64a54fba6bc6f6c5c55bda9ce797d46e342e882267c95",
+        "total_bytes": 1829876
+      },
+      "geometry": {
+        "triangles": 18312,
+        "vertices": 33505,
+        "parts": 7,
+        "materials": 7,
+        "textures": 21,
+        "height_m": 22.41,
+        "surface_area_m2": 13268.19,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.1645,
+        "distinct_normals": 216,
+        "total_bytes": 1829876,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -13.449999809265137,
+            0,
+            -11.800000190734863
+          ],
+          "max": [
+            13.449999809265137,
+            22.40999984741211,
+            12.100000381469727
+          ],
+          "extent": [
+            26.899999618530273,
+            22.40999984741211,
+            23.90000057220459
+          ]
+        },
+        "fingerprint_hash": "e73803d1651234bf949557b48629b6a8ac617633e321c7f04872554c6760599a"
+      }
     },
     {
       "id": "p005",
@@ -437,8 +492,8 @@
       "tier": "starter",
       "points": 5,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~archive-builder",
       "arrivedAt": null,
       "plot_center": [
         63,
@@ -465,7 +520,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p005.svg",
+      "preview": "shots/parts/p005.jpg",
       "detail": {
         "summary": "Medieval stone starling piers supporting timber-framed jetty houses, arched roadway tunnel, and fortified Nonsuch-style gatehouse.",
         "tier": "starter",
@@ -481,8 +536,50 @@
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p005/part.gltf",
+        "metaUrl": "parts/p005/part.json",
+        "title": "Old London Bridge Gatehouse Span (c. 1600)",
+        "note": "Elizabethan stone starling piers and pointed Gothic Thames arches supporting overhanging half-timbered Tudor jetty houses, clay-tile gables, and a fortified portcullis gatehouse.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "98648f9d0922c65b276bcdeb643c76e4417bb5f6807e550fe01dc540d870aeff",
+        "total_bytes": 2075871
+      },
+      "geometry": {
+        "triangles": 21288,
+        "vertices": 40902,
+        "parts": 7,
+        "materials": 7,
+        "textures": 21,
+        "height_m": 28.05,
+        "surface_area_m2": 18961.67,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2202,
+        "distinct_normals": 184,
+        "total_bytes": 2075871,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -13.989999771118164,
+            0,
+            -11.699999809265137
+          ],
+          "max": [
+            13.989999771118164,
+            28.049999237060547,
+            11.699999809265137
+          ],
+          "extent": [
+            27.979999542236328,
+            28.049999237060547,
+            23.399999618530273
+          ]
+        },
+        "fingerprint_hash": "ae19d5d13bbc9c074b54c856606d93f53a9532584838ce7876b68fa6ad9105f9"
+      }
     },
     {
       "id": "p006",

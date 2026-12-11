@@ -2,6 +2,7 @@
 // Renders landmarks chronologically along a sweeping curved travertine promenade with
 // circular monument plinths, a brass timeline rail, procedural golden-hour & twilight atmosphere dome,
 // PMREM environment reflections, smooth camera flights, Orbit and Walk Timeline modes.
+import { buildScenery } from './scenery.js';
 import * as THREE from '../vendor/three.mjs';
 import { disposeModel, loadPartModel } from './gltf-loader.js';
 import { PieceStreamer, fogDensityForDistance, framingScale, profileFromEnvironment } from './piece-budget.js';
@@ -177,7 +178,7 @@ function createGroundTexture() {
   return tex;
 }
 
-function buildArcRibbonGeometry(innerR, outerR, startAngle, endAngle, segments, y) {
+export function buildArcRibbonGeometry(innerR, outerR, startAngle, endAngle, segments, y) {
   const positions = [];
   const normals = [];
   const uvs = [];
@@ -198,8 +199,8 @@ function buildArcRibbonGeometry(innerR, outerR, startAngle, endAngle, segments, 
 
     if (i < segments) {
       const base = i * 2;
-      indices.push(base, base + 1, base + 2);
-      indices.push(base + 1, base + 3, base + 2);
+      indices.push(base, base + 2, base + 1);
+      indices.push(base + 1, base + 2, base + 3);
     }
   }
   const geo = new THREE.BufferGeometry();
@@ -215,6 +216,7 @@ const MAX_OVERVIEW_RADIUS = 560;
 
 export function createTimelineViewer({ container, plateLayer, onSelect }) {
   const scene = new THREE.Scene();
+  scene.add(buildScenery());
   scene.fog = new THREE.FogExp2(SKY_THEMES.golden.fogColor.getHex(), SKY_THEMES.golden.fogDensity);
   let fogBase = SKY_THEMES.golden.fogDensity;
   let orbitMaxRadius = MAX_ORBIT_RADIUS;
@@ -272,7 +274,7 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
   // Architectural museum grounds & sweeping curved chronological promenade
   const groundTex = createGroundTexture();
   const groundMat = new THREE.MeshStandardMaterial({
-    color: 0xd9d0c0,
+    color: 0x557f80,
     map: groundTex,
     roughness: 0.92,
     metalness: 0.02,
@@ -313,7 +315,7 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
   );
   const terrace = new THREE.Mesh(
     terraceGeo,
-    new THREE.MeshStandardMaterial({ color: 0xc9beaa, roughness: 0.86, metalness: 0.04 }),
+    new THREE.MeshStandardMaterial({ color: 0x939c71, roughness: 0.86, metalness: 0.04 }),
   );
   terrace.receiveShadow = true;
   scene.add(terrace);
@@ -778,9 +780,9 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
 
     const destTarget = new THREE.Vector3(entry.position.x, Math.max(6, height * 0.44), entry.position.z);
     // Back off on narrow (portrait) canvases so the monument stays inside the frame.
-    const destRadius = Math.max(46, height * 1.95) * framingScale(camera.aspect);
+    const destRadius = Math.max(53, height * 2.12) * framingScale(camera.aspect);
     const destTheta = Math.atan2(viewDir.x, viewDir.z);
-    const destPhi = 1.16;
+    const destPhi = 1.32;
 
     if (instant) {
       flight = null;

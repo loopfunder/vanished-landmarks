@@ -73,5 +73,116 @@ export function buildScenery() {
       }
     }
   }
+  const glow = spill(0xffc15d, 0.69);
+  const card = new THREE.PlaneGeometry();
+  for (const side of [-1, 1]) {
+    const r = PROMENADE_RADIUS + side * 46;
+    const step = PROMENADE_SPAN_RAD / 96;
+    for (let j = 0; j < 96; j++) {
+      const a = (j + 0.5 - 48) * step;
+      for (const y of [0, 0.95])
+        place(brass, Math.sin(a) * r, y, PROMENADE_RADIUS - Math.cos(a) * r, step * r, 0.095, 0.17, -a);
+      if (j % 2)
+        place(
+          glow,
+          Math.sin(a - step * 0.5) * (r - side * 0.56),
+          4,
+          PROMENADE_RADIUS - Math.cos(a - step * 0.5) * (r - side * 0.56),
+          5,
+          5,
+          1,
+          -a,
+          0,
+          card,
+        );
+    }
+  }
+  // Paired triangular sails in the outer harbour. The curved causeway is always clear.
+  const sail = new THREE.BufferGeometry();
+  sail.setAttribute(
+    'position',
+    new THREE.BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 0.025, 1, 0]), 3),
+  );
+  sail.computeVertexNormals();
+  const canvas = surface(0xffebc9);
+  canvas.name = 'harbour sails';
+  const stripe = surface(0xd45432);
+  canvas.side = stripe.side = THREE.DoubleSide;
+  const hull = surface(0x133344);
+  for (let i = -12; i <= 12; i++) {
+    const a = i * 0.112 + 0.02;
+    const r = 370 + 55 * Math.sin(i * 47) ** 2;
+    const heading = -a + Math.sin(i * 3.03) * 0.71;
+    const s = 0.65 + 0.46 * Math.sin(i * 3.84 + 3) ** 2;
+    const x = Math.sin(a) * r,
+      z = PROMENADE_RADIUS - Math.cos(a) * r;
+    place(hull, x, -0.56, z, 18 * s, 2.78 * s, 5.5 * s, heading, 0, topiary);
+    place(bark, x, 9 * s, z, 0.2, 18 * s, 0.21);
+    place(canvas, x, 2 * s, z, 7.7 * s, 15.53 * s, 1, heading, 0, sail);
+    place(i % 3 ? stripe : canvas, x, 2 * s, z, 6.5 * s, 11 * s, 1, heading + Math.PI, 0, sail);
+  }
   return finish();
+}
+
+// Soft falloff cards are instanced along with the fixtures. No full-frame postprocessing.
+function spill(color, opacity) {
+  const mat = new THREE.MeshBasicMaterial({
+    color,
+    transparent: true,
+    opacity,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  if (typeof document === 'undefined') return mat;
+  const c = document.createElement('canvas');
+  c.width = c.height = 96;
+  const ctx = c.getContext('2d');
+  const falloff = ctx.createRadialGradient(48, 48, 0, 48, 48, 48);
+  falloff.addColorStop(0, 'white');
+  falloff.addColorStop(0.18, 'rgba(255,255,255,.58)');
+  falloff.addColorStop(0.5, 'rgba(255,255,255,.18)');
+  falloff.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = falloff;
+  ctx.fillRect(0, 0, 96, 96);
+  mat.map = new THREE.CanvasTexture(c);
+  return mat;
+}
+
+// Analytic ripples in world space keep the horizon still while the visitor walks.
+export function harbour(horizon) {
+  return new THREE.ShaderMaterial({
+    uniforms: { time: { value: 0 }, horizon, dusk: { value: 0 } },
+    vertexShader: `
+      varying vec3 p;
+      void main(){
+        p=(modelMatrix*vec4(position,1.)).xyz;
+        gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+      }
+    `,
+    fragmentShader: `
+      varying vec3 p;
+      uniform vec3 horizon;
+      uniform float time,dusk;
+      void main(){
+        vec3 viewDir=normalize(cameraPosition-p);
+        vec2 q=p.xz;
+        float a=sin(q.y*2.5+.51*sin(q.x*.6+time)+time*.63);
+        float b=sin(q.y*4.14+q.x*.5+sin(q.y*.93+time*.8)-time*.85);
+        float c=sin(dot(q,vec2(.36,.64))+time*.48);
+        float wave=a*.24+b*.31+c*.45;
+        float dist=length(p-cameraPosition);
+        float fade=1.-smoothstep(128.,455.,dist);
+        float fleck=smoothstep(.59,.97,wave)*fade;
+        float fresnel=pow(1.-clamp(viewDir.y,0.,1.),4.);
+        vec3 body=mix(vec3(.012,.176,.225),vec3(.008,.036,.104),dusk);
+        vec3 col=body*(1.+.38*wave*fade);
+        col=mix(col,horizon,.58*fresnel);
+        float path=pow(max(0.,dot(viewDir.xz,vec2(.42,.907))),16.);
+        col+=vec3(1.,.67,.28)*fleck*(.16+1.54*path);
+        gl_FragColor=vec4(mix(col,horizon,smoothstep(280.,960.,dist)),1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
 }

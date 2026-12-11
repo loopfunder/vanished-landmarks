@@ -36,3 +36,12 @@ test('walking surfaces face up so they remain visible from above', async () => {
     assert.ok(b.sub(a).cross(c.sub(a)).y > 0);
   }
 });
+
+test('the harbour sails is batched and has finite bounds', async () => {
+  const { buildScenery } = await import('../src/scenery.js');
+  const scene = buildScenery(5);
+  const batch = scene.children.find((child) => child.material?.name === 'harbour sails');
+  assert.ok(batch?.isInstancedMesh && batch.count > 6);
+  const box = new T.Box3().setFromObject(batch);
+  assert.ok(!box.isEmpty() && Number.isFinite(box.min.x + box.max.y + box.min.z));
+});

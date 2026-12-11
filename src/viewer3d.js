@@ -2,7 +2,7 @@
 // Renders landmarks chronologically along a sweeping curved travertine promenade with
 // circular monument plinths, a brass timeline rail, procedural golden-hour & twilight atmosphere dome,
 // PMREM environment reflections, smooth camera flights, Orbit and Walk Timeline modes.
-import { buildScenery } from './scenery.js';
+import { buildScenery, harbour } from './scenery.js';
 import * as THREE from '../vendor/three.mjs';
 import { disposeModel, loadPartModel } from './gltf-loader.js';
 import { PieceStreamer, fogDensityForDistance, framingScale, profileFromEnvironment } from './piece-budget.js';
@@ -142,42 +142,6 @@ function buildEnvironmentTexture(pmrem, theme, sunDir) {
   return rt.texture;
 }
 
-function createGroundTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  ctx.fillStyle = '#d4cab8';
-  ctx.fillRect(0, 0, 512, 512);
-  // Warm limestone grain
-  for (let i = 0; i < 4200; i++) {
-    const x = (i * 197) % 512;
-    const y = (i * 353) % 512;
-    const shade = (i % 3 === 0) ? 'rgba(120,108,92,0.08)' : 'rgba(255,250,240,0.09)';
-    ctx.fillStyle = shade;
-    ctx.fillRect(x, y, 2 + (i % 3), 2 + ((i >> 1) % 3));
-  }
-  // Subtle museum architectural stone tile seams
-  ctx.strokeStyle = 'rgba(110, 98, 82, 0.14)';
-  ctx.lineWidth = 1;
-  for (let p = 0; p <= 512; p += 64) {
-    ctx.beginPath();
-    ctx.moveTo(p, 0);
-    ctx.lineTo(p, 512);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(0, p);
-    ctx.lineTo(512, p);
-    ctx.stroke();
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = tex.wrapT = 1000; // RepeatWrapping
-  tex.repeat.set(48, 48);
-  return tex;
-}
-
 export function buildArcRibbonGeometry(innerR, outerR, startAngle, endAngle, segments, y) {
   const positions = [];
   const normals = [];
@@ -272,13 +236,8 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
   scene.add(rim);
 
   // Architectural museum grounds & sweeping curved chronological promenade
-  const groundTex = createGroundTexture();
-  const groundMat = new THREE.MeshStandardMaterial({
-    color: 0x557f80,
-    map: groundTex,
-    roughness: 0.92,
-    metalness: 0.02,
-  });
+  const groundMat = harbour(skyMat.uniforms.uHorizon);
+  const stillWater = window.matchMedia('(prefers-reduced-motion: reduce)');
   const ground = new THREE.Mesh(new THREE.CircleGeometry(1450, 72), groundMat);
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(0, -0.78, PROMENADE_RADIUS * 0.45);
@@ -505,6 +464,7 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     const theme = dusk ? SKY_THEMES.dusk : SKY_THEMES.golden;
     const dir = dusk ? SUN_DIR_DUSK : SUN_DIR_GOLDEN;
 
+    groundMat.uniforms.dusk.value = dusk ? 1 : 0;
     skyMat.uniforms.uZenith.value.copy(theme.zenith);
     skyMat.uniforms.uMid.value.copy(theme.mid);
     skyMat.uniforms.uHorizon.value.copy(theme.horizon);
@@ -1182,6 +1142,7 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
   let raf = 0;
   function tick() {
     const now = performance.now();
+    if (!stillWater.matches) groundMat.uniforms.time.value = now * .001;
     if (flight) {
       const rawT = Math.min(1, (now - flight.start) / flight.duration);
       const ease = 1 - Math.pow(1 - rawT, 3);

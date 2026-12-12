@@ -14,6 +14,12 @@ Late Classical / Hellenistic Artemision rebuilt after the fire of 356 BCE, shown
     raking cornices, palmette akroteria, terracotta tiled roof with imbrices and antefixes
   - bronze-leaf cella doors
 
+Kit refinement. Original public model SHA-256 9cc3d4fe46a1c21e2089b5845ff9396a8df53030063f85c2ebc1e84df53605a9.
+Keep this file with the original slot metadata and creator credit.
+The draped figures and palette interpret surviving sculptured marble and Greek
+architectural colour. Pedimental bees draw on Ephesian coinage. These are
+visual hypotheses, and the scale and massing follow the original kit.
+
 Run headless with Blender 5.3:
   blender --background --factory-startup --python-exit-code 1 \
     --python parts/p006/build.py -- --out parts/p006/part.gltf
@@ -167,7 +173,7 @@ def ashlar_fields(size, rows=8, cols=2):
     chips = (pnoise(size, 128, rng) > 0.9).astype(np.float32) * (1 - bevel)
     height = 0.7 * bevel + 0.25 * grain + 0.05 * hv - 0.5 * chips
     cav = cavity(height, 4)
-    base = mix(rgb((184, 172, 152)), rgb((164, 150, 128)), hv * 0.8 + 0.2 * cloud)
+    base = mix(rgb((174, 161, 139)), rgb((156, 136, 114)), hv * 0.8 + 0.2 * cloud)
     base = mix(base, rgb((150, 128, 96)), smoothstep(0.55, 0.85, fbm(size, 4, 4, rng)) * 0.5)
     streak = smoothstep(0.5, 0.9, fbm(size, 16, 3, rng) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 6 * U))))
     base = mix(base, rgb((110, 102, 90)), streak * 0.3)
@@ -192,7 +198,7 @@ def terracotta_fields(size, courses=6, pans=3):
     side = smoothstep(0.0, 0.04, np.minimum(fu, 1 - fu))
     height = 0.6 * ledge + 0.25 * side + 0.2 * grain
     cav = cavity(height, 3)
-    base = mix(rgb((136, 70, 46)), rgb((112, 56, 38)), hv)
+    base = mix(rgb((152, 58, 27)), rgb((94, 32, 17)), hv)
     base = mix(base, rgb((150, 92, 62)), smoothstep(0.6, 0.9, fbm(size, 8, 4, rng)) * 0.5)
     soot = smoothstep(0.55, 0.85, fbm(size, 4, 5, rng))
     base = mix(base, rgb((72, 48, 38)), soot * 0.45)
@@ -215,7 +221,7 @@ def basalt_fields(size, slabs=2):
     speck = pnoise(size, 256, rng)
     cloud = fbm(size, 4, 5, rng)
     height = 0.4 * grain + 0.2 * speck - 0.8 * joint
-    base = mix(rgb((70, 68, 64)), rgb((54, 53, 50)), hv * 0.6 + 0.4 * cloud)
+    base = mix(rgb((46, 53, 61)), rgb((29, 32, 42)), hv * 0.6 + 0.4 * cloud)
     base = mix(base, rgb((104, 100, 94)), smoothstep(0.82, 0.95, speck) * 0.6)
     base = mix(base, rgb((34, 33, 31)), smoothstep(0.0, 0.12, 0.12 - speck * 0.12 + 0.0) * 0.0 + joint * 0.8)
     rough = 0.62 + 0.15 * grain + 0.15 * joint - 0.1 * smoothstep(0.85, 0.97, speck)
@@ -531,7 +537,7 @@ def spiral_ridge(b, cx, cz, face_y, outward, r0, turns, segs, hand):
                 f.normal_flip()
 
 
-def column_mesh(name, mat, full=True, caelata=False, segs_shaft=48):
+def column_mesh(name, mat, gold, glaze, relief, full=True, caelata=False, segs_shaft=48):
     b = Builder()
     tile = 0.9
     # square plinth of the Ephesian base
@@ -542,19 +548,17 @@ def column_mesh(name, mat, full=True, caelata=False, segs_shaft=48):
     z_shaft0 = 0.21
     z_shaft1 = 3.88
     if caelata:
-        rng = np.random.default_rng(SEED + 7)
-        rings = [(0.22, 0.20), (0.246, 0.27), (0.24, 0.42), (0.24, 0.62), (0.238, 0.80),
-                 (0.248, 0.90), (0.20, 0.99)]
-        relief = rng.random((len(rings), 12))
-
-        shape = {2: 0.85, 3: 1.0, 4: 0.55}
-
-        def rad(j, i, a):
-            if j in shape:
-                fig = 1.0 if i % 2 == 0 else -0.45
-                return 1.0 + shape[j] * (0.075 * fig + 0.03 * (relief[j, i] - 0.5))
-            return 1.0
-        b.lathe(rings, 12, radial=rad, tile=tile, smooth=True)
+        # Eight radiating sectors for the procession on the lower drums.
+        # Relief varies at the hip and shoulder. Bake the smaller folds and
+        # gestures in tangent space at one continuous turn per drum.
+        courses=[(.212,.20),(.254,.274),(.245,.506),(.256,.812),(.205,.99)]
+        start=len(b.bm.faces)
+        b.lathe(courses,24,tile=1.58,radial=lambda j,i,a:
+                1.0+(.068*math.cos(a*8+math.pi) if j in (1,2,3) else 0.))
+        for f in list(b.bm.faces)[start:]:
+            f.material_index=3
+            for loop in f.loops:
+                loop[b.uv].uv.y=(loop.vert.co.z-.20)/.79
         z_shaft0 = 0.95
     # fluted shaft (24 flutes; alternate fillet/flute vertices, smooth shaded)
     ring0, ring1 = [], []
@@ -599,8 +603,18 @@ def column_mesh(name, mat, full=True, caelata=False, segs_shaft=48):
             for outward in (-1, 1):
                 spiral_ridge(b, cxv, czv, outward * 0.16, outward, 0.080, 1.6, 10, -sx * outward)
     # abacus
-    b.box(-0.30, 0.30, -0.20, 0.20, 4.09, 4.212, chamfer=0.015)
-    return b.finish(name, mat, tile=tile)
+    b.box(-0.30, 0.30, -0.20, 0.20, 4.09, 4.212, chamfer=0.015, top=False)
+    # Gilded edges stand proud of a deep blue volute band.
+    for f in b.bm.faces:
+        x,y,z=f.calc_center_median()
+        if z>4.093 or .114<z<.171 or 3.854<z<3.943:
+            f.material_index=1
+        if 3.892<z<4.092 and abs(x)>.231:
+            f.material_index=1 if abs(y)>.16 else 2
+    mesh=b.finish(name, mat, tile=tile)
+    for m in (gold,glaze,relief):
+        mesh.materials.append(m)
+    return mesh
 
 
 def sweep_rect(b, hx, hy, profile, tile):
@@ -617,6 +631,194 @@ def sweep_rect(b, hx, hy, profile, tile):
             b.face([rings[j][i], rings[j][k], rings[jn][k], rings[jn][i]])
 
 
+def drapery_fields(size):
+    """Wrapped drapery and individually posed figures carved into one drum."""
+    u,v=uv_grid(size)
+    x=u*8-np.floor(u*8)-.5
+    i=np.floor(u*8)
+    y=(1.-v)*3.65
+    bias=np.sin(i*1.71+.28)
+    stance=(i%2)*2-1
+    # Knees flex toward the next figure in the procession.
+    def stroke(x0,y0,x1,y1,r):
+        dx,dy=x1-x0,y1-y0
+        t=np.clip(((x-x0)*dx+(y-y0)*dy)/(dx*dx+dy*dy+1e-7),0.,1.)
+        return np.sqrt(np.maximum(0.,1.-((x-x0-dx*t)**2+(y-y0-dy*t)**2)/(r*r)))
+    def oval(x0,y0,rx,ry):
+        return np.sqrt(np.maximum(0.,1.-((x-x0)/rx)**2-((y-y0)/ry)**2))
+    centre=.082*bias*np.cos(1.681*y)
+    hip=.052*bias
+    feet=.106*stance
+    leg=stroke(hip,1.628,.176*stance,.985,.137)
+    leg=np.maximum(leg,stroke(.176*stance,.985,feet,.553,.106))
+    leg=np.maximum(leg,stroke(hip,1.648,-.11*stance,.55,.109))
+    feet=np.maximum(stroke(feet,.536,.238*stance,.524,.058),stroke(-.11*stance,.523,-.226*stance,.503,.053))
+    head=oval(.048*stance,2.921,.166,.215)
+    locks=oval(-.009*stance,3.027,.196,.119)
+    curls=oval(-.113*stance,2.971,.087,.102)
+    locks=np.maximum(locks,np.maximum(curls,oval(-.194*stance,3.046,.089,.073)))
+    locks*=.99+.155*np.sin(83.*x+31.*y+np.sin(83.*y))
+    throat=stroke(.06*stance,2.841,0.,2.559,.116)
+    head=np.maximum.reduce((head,1.014*locks,throat*.821,stroke(.17*stance,2.972,.216*stance,2.906,.031)))
+    head+=.131*oval(.147*stance,2.961,.067,.023)-.237*oval(.131*stance,2.924,.049,.021)
+    head+=.168*oval(.165*stance,2.857,.041,.021)
+    head-=.138*oval(.171*stance,2.833,.042,.012)
+    head=np.maximum(head,.751*oval(.118*stance,2.807,.063,.077))
+    head+=.287*oval(-.066*stance,2.916,.024,.044)
+    head+=.198*oval(.015*stance,3.069,.178,.023)
+    arms=np.zeros_like(x)
+    mantle=np.zeros_like(x)
+    for side in (-1.,1.):
+        # Wrist and elbow displacements distinguish adjacent figures.
+        ey=2.197+.243*np.cos(i*3.8+side)
+        wy=ey+.34*np.sin(i*2.65+side)
+        wx=side*(.321+.091*np.cos(i*2.13+side))
+        arms=np.maximum(arms,stroke(side*.163,2.52,side*.327,ey,.078))
+        arms=np.maximum(arms,stroke(side*.324,ey,wx,wy,.044))
+        arms=np.maximum(arms,stroke(side*.324,ey,side*.189+.421*wx,.584*ey+.416*wy,.059))
+        hands=oval(wx,wy,.044,.077)
+        hands+=.217*oval(wx-side*.045,wy+.011,.017,.036)
+        arms=np.maximum(arms,hands)
+        sleeve=oval(side*.198,2.426,.144,.191)
+        sleeve=np.maximum(sleeve,.851*stroke(side*.194,2.491,side*.304,ey+.052,.099))
+        mantle=np.maximum(mantle,sleeve*(.991+.132*np.sin(47.*(x+.383*y))))
+    bodice=oval(.028*bias,2.344,.235,.323)
+    seam=2.43-.27*x*stance+.165*x*x
+    bodice*=1.+.127*np.sin(42.*(y-seam))
+    bodice=np.maximum(bodice,oval(.024*bias,2.081,.194,.249))
+    bodice=np.maximum(bodice,.914*mantle)
+    cloak=oval(centre,1.704,.257,.593)
+    cloak*=.951+.183*np.sin(36.*(y+.393*x*stance-.611*x*x))
+    folds=x-.078*stance*np.sin(1.73*y)-.052*bias*np.sin(4.11*y)
+    skirt_width=.218+.134*smoothstep(1.73,.55,y)
+    folds_width=(1.-smoothstep(skirt_width-.078,skirt_width+.018,abs(folds)))
+    folds_wave=.167*np.sin(43.*folds+1.75*y)+.047*np.cos(81.*folds-1.481*y)
+    skirt=folds_width*(.847+folds_wave)*smoothstep(.536,.626,y+.033*np.cos(22.*x))*(1.-smoothstep(1.584,1.989,y))
+    robe=np.maximum.reduce((bodice,cloak,skirt,.733*leg,.895*feet))
+    sash=stroke(-.205*stance,2.547,.204*stance,1.669,.063)
+    robe+=.216*sash+.144*np.cos(38.*(y+.181*x*x-.179*x*stance))*sash
+    robe+=.152*folds_width*np.exp(-((y-.689+.033*np.cos(22.*x))/.027)**2)
+    robe+=.196*oval(.014*bias,1.956,.224,.026)
+    relief=np.maximum.reduce((head,.9*arms,robe))
+    shelf=np.maximum(smoothstep(.436,.406,y),smoothstep(3.221,3.254,y))
+    edge=np.maximum(np.exp(-((y-.344)/.043)**2),np.exp(-((y-3.315)/.045)**2))
+    grain=fbm(size,27,4,np.random.default_rng(SEED+14))
+    h=np.maximum(.88*relief,.542*shelf+.33*edge)+.043*grain
+    tone=np.clip(.124+relief*.99+shelf*.836+.055*grain,0.,1.)
+    base=mix(rgb((115,95,78)),rgb((218,200,173)),tone)
+    base*=.89+.128*grain[...,None]
+    base*=1.-.52*cavity(h,2)[...,None]
+    rough=.597+.124*grain-.061*h
+    return base,rough,np.zeros_like(h),h
+
+
+def key_fields(size):
+    """A continuous fret following the four fascias, with a raised ochre border."""
+    u,v=uv_grid(size)
+    path=[(-.25,.146),(.805,.146),(.805,.664),(.388,.664),(.388,.491),
+          (.583,.491),(.583,.326),(.185,.326),(.185,.852),(1.25,.852)]
+    field=np.ones_like(u)
+    for (x0,y0),(x1,y1) in zip(path,path[1:]):
+        uu=np.clip(u,min(x0,x1),max(x0,x1))
+        vv=np.clip(v,min(y0,y1),max(y0,y1))
+        field=np.minimum(field,np.hypot(u-uu,v-vv))
+    paint=1.-smoothstep(.036,.051,field)
+    rim=smoothstep(.46,.477,abs(v-.5))
+    grain=fbm(size,15,3,np.random.default_rng(SEED+21))
+    h=.314*paint+.58*rim+.07*grain
+    base=mix(rgb((15,46,66)),rgb((218,171,93)),paint)
+    base=mix(base,rgb((145,48,18)),rim)
+    base*=.779+.29*grain[...,None]
+    return base,.469+.17*grain-.073*paint,.295*paint,h
+
+
+def polychromy(marble):
+    glaze=pbr_material("Egyptian blue on lime",marble,(.014,.107,.21),.68)
+    glaze.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value=.107
+    colour,rough,metal,height=bronze_fields(256)
+    colour=.73*colour+.27*rgb((154,117,66))
+    gold_maps=build_texture_set("gilding",(colour*rgb((255,209,131))*1.836,
+                rough*.71,metal*.978,height),256,256,128,.483,.0037)
+    gold=pbr_material("Fire gilt bronze",gold_maps)
+    gold.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value=.262
+    carving=pbr_material("Marble procession",build_texture_set("procession",drapery_fields(768),
+                  768,768,256,.877,.0145))
+    wave=pbr_material("Painted Greek key",build_texture_set("fret",key_fields(256),
+                  256,256,128,.82,.004))
+    return glaze,gold,carving,wave
+
+
+def color_entablature(mesh,glaze,gold,red,wave):
+    for mat in (glaze,gold,red,wave):
+        mesh.materials.append(mat)
+    uv=mesh.uv_layers.active
+    for f in mesh.polygons:
+        x,y,z=f.center
+        t=z-Z_ARCH
+        if max(abs(x)-FRONT_X[-1],abs(y)-Y_OUT)<.15:
+            continue
+        if .12<t<.38 and abs(f.normal.z)<.23:
+            f.material_index=4
+            hx,hy=FRONT_X[-1]+.25,Y_OUT+.25
+            for li in f.loop_indices:
+                p=mesh.vertices[mesh.loops[li].vertex_index].co
+                # Whole repeats along each side. V follows both stepped levels.
+                a=(p.x+hx)*round(2*hx/.382)/(2*hx) if abs(f.normal.y)>.7 else (p.y+hy)*round(2*hy/.382)/(2*hy)
+                uv.data[li].uv=(a,(p.z-Z_ARCH-.12)/.26)
+        elif .445<t<.61 or t<.12:
+            f.material_index=1
+        elif .609<t<.764:
+            f.material_index=3
+        elif .772<t<.895 or .38<t<.43:
+            f.material_index=2
+
+
+def bees(gold,red,base):
+    # Two contrasting lips along the marble raking cornice.
+    for material,offset,height in ((gold,.046,.046),(red,.137,.042)):
+        rock=Builder()
+        x_end=FRONT_X[-1]+.642
+        for sx in (-1,1):
+            for sy in (-1,1):
+                y0=sy*(Y_OUT+.653)
+                y1=sy*(Y_OUT+.715)
+                ridge=Z_ARCH+.88+x_end*math.tan(PITCH)-offset
+                zz=Z_ARCH+.88-offset
+                pts=[(0,ridge),(sx*x_end,zz)]
+                rows=[[(x,y,z+h) for y,h in ((y0,0),(y1,0),(y1,height),(y0,height))] for x,z in pts]
+                for j in range(4):
+                    k=(j+1)%4
+                    face=rock.face([rows[0][j],rows[1][j],rows[1][k],rows[0][k]])
+                    if sx*sy>0:
+                        face.normal_flip()
+                end=rock.face(rows[1])
+                if end.normal.x*sx<0:
+                    end.normal_flip()
+        place("Raking fillet",rock.finish("raking fillet",material,tile=.764))
+    # Coin-inspired bees on the tympana, raised in faceted relief.
+    b=Builder()
+    for sy in (-1.,1.):
+        for sx in (-1.,1.):
+            cx=sx*1.273
+            cy=sy*(Y_OUT+.266)
+            z=base+.42
+            def emboss(ring):
+                centre=(sum(x for x,y in ring)/len(ring),sum(y for x,y in ring)/len(ring))
+                for p,q in zip(ring,ring[1:]+ring[:1]):
+                    f=b.face([(cx+p[0],cy,z+p[1]),(cx+q[0],cy,z+q[1]),
+                            (cx+centre[0],cy+sy*.118,z+centre[1])])
+                    if f.normal.y*sy<0:
+                        f.normal_flip()
+            emboss([(-.101,.155),(.101,.155),(.113,.03),(.07,-.178),(0.,-.269),(-.07,-.178),(-.113,.03)])
+            emboss([(-.11,.132),(.11,.132),(.105,.233),(0.,.301),(-.105,.233)])
+            for s in (-1.,1.):
+                emboss([(s*x,h) for x,h in ((.06,.076),(.267,.267),(.415,.295),(.486,.225),(.38,.12),(.165,.021))])
+                emboss([(s*x,h) for x,h in ((.068,.041),(.33,.071),(.384,.018),(.253,-.093),(.14,-.074))])
+            for s in (-1,1):
+                emboss([(s*x,h) for x,h in ((.025,.226),(.147,.338),(.198,.344),(.061,.21))])
+    place("Ephesian bees",b.finish("bees",gold,tile=.527))
+
+
 def build_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scn = bpy.context.scene
@@ -625,7 +827,7 @@ def build_scene():
     # ----- materials (procedural tileable fields, Cycles-baked normal relief)
     marble_imgs = build_texture_set("marble", marble_fields(1024), 1024, 512, 256, 1.0, 0.004)
     ashlar_imgs = build_texture_set("ashlar", ashlar_fields(1024), 512, 512, 256, 1.0, 0.006)
-    terra_imgs = build_texture_set("terracotta", terracotta_fields(512), 512, 512, 128, 1.0, 0.008)
+    terra_imgs = build_texture_set("terracotta", terracotta_fields(768,18,9), 768, 768, 256, 1.0, 0.008)
     basalt_imgs = build_texture_set("basalt", basalt_fields(512), 512, 256, 128, 1.0, 0.004)
     bronze_imgs = build_texture_set("bronze", bronze_fields(256), 256, 256, 128, 0.8, 0.003)
     M_MARBLE = pbr_material("Weathered Marble", marble_imgs)
@@ -634,6 +836,9 @@ def build_scene():
     M_BASALT = pbr_material("Dark Basalt", basalt_imgs)
     M_BRONZE = pbr_material("Aged Bronze", bronze_imgs)
     M_VOID = pbr_material("Shadowed Recess", basalt_imgs, color_factor=(0.22, 0.21, 0.2), normal_strength=0.3)
+
+    M_GLAZE,M_GOLD,M_CARVING,M_WAVE=polychromy(marble_imgs)
+    M_BRONZE.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value=.121
 
     # ----- display plinth (dark basalt) with chamfered top edge
     b = Builder()
@@ -661,16 +866,18 @@ def build_scene():
     place("Crepidoma", b.finish("crepidoma", M_ASHLAR, tile=1.2))
 
     # ----- columns (shared meshes, instanced)
-    col_full = column_mesh("ionic_column", M_MARBLE, full=True)
-    col_simple = column_mesh("ionic_column_inner", M_MARBLE, full=False)
-    col_cael = column_mesh("ionic_column_caelata", M_MARBLE, full=True, caelata=True)
+    col_full = column_mesh("ionic_column", M_MARBLE, M_GOLD, M_GLAZE, M_CARVING, full=True)
+    col_simple = column_mesh("ionic_column_inner", M_MARBLE, M_GOLD, M_GLAZE, M_CARVING, full=False)
+    col_cael = column_mesh("ionic_column_caelata", M_MARBLE, M_GOLD, M_GLAZE, M_CARVING, full=True, caelata=True)
     z0 = Z_STYL
     n = 0
 
     def col(mesh, x, y):
         nonlocal n
         n += 1
-        place(f"Column {n:03d}", mesh, (x, y, z0))
+        # Turn flank capitals so that the scrolls face out into the light.
+        side = abs(x) in (FRONT_X[-1], X_IN) and abs(y)<(Y_OUT if abs(x)==FRONT_X[-1] else Y_IN)-.03
+        place(f"Column {n:03d}",mesh,(x,y,z0),rot_z=math.pi*.5 if side else 0.)
 
     flank_y = [-Y_OUT + i * FLANK_DY for i in range(FLANK_N)]
     for x in FRONT_X:                      # outer fronts (east sculpted, west sculpted)
@@ -754,7 +961,9 @@ def build_scene():
         b.box(x0, x1, -Y_IN + 0.2, Y_IN - 0.2, Z_ARCH, Z_ARCH + 0.42, bottom=True)
     for y in (9.3, 7.85, -9.3):
         b.box(-CELLA_X + 0.02, CELLA_X - 0.02, y - 0.2, y + 0.2, Z_ARCH, Z_ARCH + 0.42, bottom=True)
-    place("Entablature", b.finish("entablature", M_MARBLE, tile=1.4))
+    fascia=b.finish("entablature",M_MARBLE,tile=1.4)
+    color_entablature(fascia,M_GLAZE,M_GOLD,M_TERRA,M_WAVE)
+    place("Entablature",fascia)
 
     # dentil course
     b = Builder()
@@ -773,7 +982,12 @@ def build_scene():
                     y0, y1 = c - 0.045, c + 0.045
                     x0, x1 = sorted((s * (fixed - 0.01), s * (fixed + 0.07)))
                 b.box(x0, x1, y0, y1, zd0, zd1, top=False, bottom=True)
-    place("Dentils", b.finish("dentils", M_MARBLE, tile=0.8))
+    # Omit the hidden rear faces where dentils meet the wall.
+    hidden=[f for f in b.bm.faces if abs(f.normal.z)<.1 and
+        (abs(f.normal.x)>.9 and abs(abs(f.calc_center_median().x)-hx+.01)<1e-4 or
+         abs(f.normal.y)>.9 and abs(abs(f.calc_center_median().y)-hy+.01)<1e-4)]
+    bmesh.ops.delete(b.bm,geom=hidden,context="FACES")
+    place("Dentils", b.finish("dentils", M_GOLD, tile=0.8))
 
     # pteron ceiling (coffered slabs read through the ashlar map)
     b = Builder()
@@ -790,7 +1004,7 @@ def build_scene():
     slope_len = math.hypot(x_eave, z_ridge - z_eave)
     for sx in (-1, 1):
         pts = [(sx * x_eave, -y_roof, z_eave), (sx * x_eave, y_roof, z_eave), (0, y_roof, z_ridge), (0, -y_roof, z_ridge)]
-        uvs = [(-y_roof / 1.05, slope_len / 1.05), (y_roof / 1.05, slope_len / 1.05), (y_roof / 1.05, 0), (-y_roof / 1.05, 0)]
+        uvs = [(-y_roof / 3.15, slope_len / 3.15), (y_roof / 3.15, slope_len / 3.15), (y_roof / 3.15, 0), (-y_roof / 3.15, 0)]
         if sx < 0:
             pts = list(reversed(pts))
             uvs = list(reversed(uvs))
@@ -812,7 +1026,7 @@ def build_scene():
             rc = (r[0] + off[0], r[1] + off[1])
             for side in (-1, 1):
                 q = [(e[0], yc + side * w, e[1]), (r[0], yc + side * w, r[1]), (rc[0], yc, rc[1]), (ec[0], yc, ec[1])]
-                f = b.face(q, [(0, 0), (slope_len / 1.05, 0), (slope_len / 1.05, 0.1), (0, 0.1)], smooth=True)
+                f = b.face(q, [(0, 0), (slope_len / 3.15, 0), (slope_len / 3.15, 0.1), (0, 0.1)], smooth=True)
                 if f.normal.y * side < 0:
                     f.normal_flip()
     # ridge cap
@@ -837,7 +1051,7 @@ def build_scene():
                 b.face([ring_a[k], ring_a[kk], ring_b[kk], ring_b[k]])
     bm = b.bm
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    place("Antefixes", b.finish("antefixes", M_TERRA, tile=0.6))
+    place("Antefixes", b.finish("antefixes", M_GOLD, tile=0.6))
 
     # ----- pediments: tympanum, raking cornices, three openings, akroteria
     t_half = FRONT_X[-1] + 0.27
@@ -856,7 +1070,7 @@ def build_scene():
             b.face([tri_o[k], tri_i[k], tri_i[kk], tri_o[kk]])
     bm = b.bm
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    tymp = place("Tympana", b.finish("tympana", M_ASHLAR, tile=1.2))
+    tymp = place("Tympana", b.finish("tympana", M_GLAZE, tile=1.2))
     cut = Builder()
     for sy in (-1, 1):
         for cx, w, h in OPENINGS:
@@ -917,7 +1131,12 @@ def build_scene():
             b.box(cx + w, cx + w + 0.08, y_a, y_b, zc0 - 0.02, zc0 + h + 0.04)
             b.box(cx - w - 0.12, cx + w + 0.12, yl_a, yl_b, zc0 + h, zc0 + h + 0.1, chamfer=0.02)
             b.box(cx - w - 0.1, cx + w + 0.1, ys_a, ys_b, zc0 - 0.06, zc0 + 0.005)
-    place("Raking Cornices", b.finish("raking", M_MARBLE, tile=1.0))
+    raking = b.finish("raking", M_MARBLE, tile=1.0)
+    raking.materials.append(M_GOLD)
+    for f in raking.polygons:
+        if abs(f.center.y)<Y_OUT+.48 and abs(f.center.x)<2.92:
+            f.material_index=1
+    place("Raking Cornices",raking)
 
     b = Builder()   # dark recesses of the pediment openings
     for sy in (-1, 1):
@@ -955,8 +1174,9 @@ def build_scene():
                 kk = (k + 1) % 5
                 pb.face([fr[k], bk[k], bk[kk], fr[kk]])
         bmesh.ops.recalc_face_normals(pb.bm, faces=pb.bm.faces)
-        return pb.finish("palmette", M_MARBLE, tile=0.5)
+        return pb.finish("palmette", M_GOLD, tile=0.5)
 
+    bees(M_GOLD,M_TERRA,z_tb)
     big = palmette(1.25)
     small = palmette(0.85)
     for sy in (-1, 1):
@@ -979,6 +1199,25 @@ def glb_to_embedded(glb):
     data = glb[off + 8: off + 8 + blen]
     for k in ("cameras", "lights", "skins", "animations"):
         doc.pop(k, None)
+    # The tinted limestone, the recesses and their base materials each point
+    # to the same three images with the same sampler. Reuse those references.
+    textures=[]
+    shared={}
+    for ix,entry in enumerate(doc["textures"]):
+        if entry not in textures:
+            textures.append(entry)
+        shared[ix]=textures.index(entry)
+
+    def reindex(material):
+        for key,value in material.items():
+            if isinstance(value,dict):
+                if key.endswith("Texture"):
+                    value["index"]=shared[value["index"]]
+                else:
+                    reindex(value)
+    for material in doc["materials"]:
+        reindex(material)
+    doc["textures"]=textures
     n = int(doc["buffers"][0]["byteLength"])
     doc["buffers"][0] = {"byteLength": n,
                          "uri": "data:application/octet-stream;base64," + base64.b64encode(data[:n]).decode("ascii")}
@@ -996,7 +1235,7 @@ def export(out_path):
             export_materials="EXPORT", export_normals=True, export_texcoords=True,
             export_cameras=False, export_lights=False, export_animations=False,
             export_skins=False, export_morph=False, export_extras=False,
-            export_image_format="JPEG", export_jpeg_quality=80,
+            export_image_format="JPEG", export_jpeg_quality=83,
         )
         text = glb_to_embedded(glb_path.read_bytes())
     out_path.write_text(text, encoding="utf-8")

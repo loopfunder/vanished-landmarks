@@ -1,235 +1,420 @@
-"""Procedural Blender generator for p001: Original Penn Station Main Waiting Room (1910).
-
-Run headless in Blender 5.3+:
-  blender --background --factory-startup --disable-autoexec --offline-mode --python-exit-code 1 \
-    --python parts/p001/build.py -- --out parts/p001/part.gltf
 """
-import base64
-import json
-import math
-import struct
-import sys
-import tempfile
-from pathlib import Path
-
-import bpy
+Original Penn Station Main Waiting Room (1910). Blender kit refinement.
+Original public model SHA-256 f78b074d7315b14c00118ebfe4d6f613377e4175f6e0580e9208471d715cf5a4.
+Keep this model with the original slot metadata and creator credit.
+Call build() in an empty scene, then use the kit embedded glTF exporter.
+"""
 import bmesh
-from mathutils import Matrix, Vector
+import math
+import bpy
+from math import atan2, cos, sin, pi, tau, sqrt, floor, hypot, radians, ceil, exp
+from mathutils import Vector, Matrix
 
 
-def parse_out_path() -> Path:
-    argv = sys.argv
-    args = argv[argv.index("--") + 1 :] if "--" in argv else []
-    for i, tok in enumerate(args):
-        if tok == "--out" and i + 1 < len(args):
-            return Path(args[i + 1])
-    return Path(__file__).resolve().parent / "part.gltf"
+# Dimensions in metres. Floors rise on +Z, the visitor approaches from -Y.
+# Each swatch has a scale in metres so neighbouring courses meet at the same height.
+_MATS, _TILES = {}, {}
 
 
-def hash2(ix: int, iy: int, seed: int) -> float:
-    n = (ix * 374761393 + iy * 668265263 + seed * 1442695041) & 0xFFFFFFFF
-    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
-    return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
+def clamp(v):
+    return min(1., max(0., v))
 
 
-def value_noise(u: float, v: float, period: int, seed: int) -> float:
-    x = u * period
-    y = v * period
-    x0 = int(math.floor(x)) % period
-    y0 = int(math.floor(y)) % period
-    x1 = (x0 + 1) % period
-    y1 = (y0 + 1) % period
-    fx = x - math.floor(x)
-    fy = y - math.floor(y)
-    sx = fx * fx * (3.0 - 2.0 * fx)
-    sy = fy * fy * (3.0 - 2.0 * fy)
-    a = hash2(x0, y0, seed)
-    b = hash2(x1, y0, seed)
-    c = hash2(x0, y1, seed)
-    d = hash2(x1, y1, seed)
-    return (a * (1.0 - sx) + b * sx) * (1.0 - sy) + (c * (1.0 - sx) + d * sx) * sy
+def speck(x, y):
+    k = (x * 982451653 + y * 104729 + 73309) & 0xffffffff
+    k = ((k ^ (k >> 16)) * 2246822519) & 0xffffffff
+    return ((k ^ (k >> 13)) & 65535) / 65535. - .5
 
 
-def fbm(u: float, v: float, base_p: int, seed: int, octaves: int = 3) -> float:
-    tot = 0.0
-    amp = 0.5
-    norm = 0.0
-    p = base_p
-    for i in range(octaves):
-        tot += amp * value_noise(u, v, p, seed + i * 31)
-        norm += amp
-        amp *= 0.5
-        p *= 2
-    return tot / norm
+def weatherfield(u, v, nx, ny):
+    # Periodic value noise, smoothly interpolated across both texture seams.
+    i,j=floor(nx*u),floor(ny*v)
+    x,y=nx*u-i,ny*v-j
+    x,y=x*x*(3.-2.*x), y*y*(3.-2.*y)
+    a=speck(i%nx,j%ny)*(1-x)+speck((i+1)%nx,j%ny)*x
+    b=speck(i%nx,(j+1)%ny)*(1-x)+speck((i+1)%nx,(j+1)%ny)*x
+    return a*(1-y)+b*y
 
 
-def make_image(name: str, w: int, h: int, rgba_flat: list[float], colorspace: str = "sRGB"):
-    img = bpy.data.images.new(name=name, width=w, height=h, alpha=False)
-    img.colorspace_settings.name = colorspace
-    img.pixels.foreach_set(rgba_flat)
-    img.pack()
-    return img
+def wall_occlusion(heights, n):
+    """Bake shadow into the recessed joints of an actual displaced masonry sample."""
+    # Surround the tile with a few extra courses to prevent a seam at either edge.
+    pad = 5
+    pitch = n + 2 * pad + 1
+    coords = [(i / n, j / n, heights[j % n][i % n] / n)
+              for j in range(-pad, n + pad + 1) for i in range(-pad, n + pad + 1)]
+    faces = [(k, k + 1, k + 1 + pitch, k + pitch) for k in range(pitch * (pitch - 1))
+             if k % pitch != pitch - 1]
+    mesh = bpy.data.meshes.new('Masonry relief sample')
+    mesh.from_pydata(coords, [], faces)
+    mesh.update()
+    uv = mesh.uv_layers.new(name='Baking')
+    uv.data.foreach_set('uv', [a for loop in mesh.loops for a in coords[loop.vertex_index][:2]])
+    obj = bpy.data.objects.new('Mortar bed', mesh)
+    ctx = bpy.context
+    ctx.collection.objects.link(obj)
+    ctx.view_layer.objects.active = obj
+    obj.select_set(True)
+    img = bpy.data.images.new('Baked joints', width=n, height=n, alpha=False, float_buffer=True)
+    img.colorspace_settings.name = 'Non-Color'
+    mat = bpy.data.materials.new('Baking card')
+    if not mat.node_tree:
+        mat.use_nodes = True
+    target = mat.node_tree.nodes.new('ShaderNodeTexImage')
+    target.image = img
+    mat.node_tree.nodes.active = target
+    mesh.materials.append(mat)
+    scene = ctx.scene
+    scene.render.engine = 'CYCLES'
+    scene.cycles.samples = 12
+    scene.cycles.seed = 17
+    scene.cycles.use_denoising = False
+    bpy.ops.object.bake(type='AO', margin=0)
+    pixels = list(img.pixels)[::4]
+    bpy.data.objects.remove(obj, do_unlink=True)
+    bpy.data.meshes.remove(mesh)
+    bpy.data.materials.remove(mat)
+    bpy.data.images.remove(img)
+    return pixels
 
 
-def make_stone_maps(prefix: str, base_rgb, mortar_rgb, rows: int, cols: int, rough_base: float, seed: int, size: int = 256):
-    alb = [0.0] * (size * size * 4)
-    mr = [0.0] * (size * size * 4)
-    nrm = [0.0] * (size * size * 4)
-    heights = [0.0] * (size * size)
-    for y in range(size):
-        v = y / size
-        row_idx = int(v * rows)
-        row_f = (v * rows) - row_idx
-        u_shift = 0.5 / cols if (row_idx % 2 == 1) else 0.0
-        for x in range(size):
-            u = (x / size + u_shift) % 1.0
-            col_idx = int(u * cols)
-            col_f = (u * cols) - col_idx
-            mortar = 1.0 if (row_f < 0.055 or row_f > 0.945 or col_f < 0.032 or col_f > 0.968) else 0.0
-            n1 = fbm(u, v, 8, seed + row_idx * 7 + col_idx * 13, 3)
-            block_tint = (hash2(col_idx, row_idx, seed + 5) - 0.5) * 0.08
-            grain = (n1 - 0.5) * 0.12 + block_tint
-            idx = (y * size + x) * 4
-            if mortar > 0.5:
-                r, g, b = mortar_rgb
-                rg = min(0.95, rough_base + 0.14)
-                ht = 0.25 + n1 * 0.1
-            else:
-                r = max(0.02, min(0.98, base_rgb[0] + grain))
-                g = max(0.02, min(0.98, base_rgb[1] + grain * 0.92))
-                b = max(0.02, min(0.98, base_rgb[2] + grain * 0.85))
-                rg = max(0.12, min(0.95, rough_base + (n1 - 0.5) * 0.14))
-                ht = 0.72 + (n1 - 0.5) * 0.22
-            alb[idx] = r
-            alb[idx + 1] = g
-            alb[idx + 2] = b
-            alb[idx + 3] = 1.0
-            mr[idx] = 0.0
-            mr[idx + 1] = rg
-            mr[idx + 2] = 0.02
-            mr[idx + 3] = 1.0
-            heights[y * size + x] = ht
-    for y in range(size):
-        ym = (y - 1) % size
-        yp = (y + 1) % size
-        for x in range(size):
-            xm = (x - 1) % size
-            xp = (x + 1) % size
-            dx = (heights[y * size + xp] - heights[y * size + xm]) * 2.2
-            dy = (heights[yp * size + x] - heights[ym * size + x]) * 2.2
-            nx, ny, nz = -dx, -dy, 1.0
-            inv = 1.0 / math.sqrt(nx * nx + ny * ny + nz * nz)
-            idx = (y * size + x) * 4
-            nrm[idx] = nx * inv * 0.5 + 0.5
-            nrm[idx + 1] = ny * inv * 0.5 + 0.5
-            nrm[idx + 2] = nz * inv * 0.5 + 0.5
-            nrm[idx + 3] = 1.0
-    return (
-        make_image(f"{prefix}_alb", size, size, alb, "sRGB"),
-        make_image(f"{prefix}_mr", size, size, mr, "Non-Color"),
-        make_image(f"{prefix}_nrm", size, size, nrm, "Non-Color"),
-    )
+def finish(key, name, hexcolour, rough, metal, kind, metres, n=96, glaze=0., glow=None):
+    """Build a periodic material swatch and pack the three PBR maps in memory."""
+    rgb = tuple(int(hexcolour[k:k+2], 16) / 255 for k in (0, 2, 4))
+    joints = kind in ('block', 'brick', 'faience', 'english', 'flagstone')
+    colour, orm, normal, heights = [], [], [], []
+    for j in range(n):
+        row = []
+        v = j / n
+        for i in range(n):
+            u = i / n
+            grit = speck(i, j)
+            a, b = u*tau, v*tau
+            stain = (.36 * sin(3*a + 2*b + .9*sin(a - 2*b)) +
+                     .31 * cos(5*a - 4*b + 1.7*sin(b)) + .18 * sin(11*a + 3*b) +
+                     .15 * sin(13*b - 9*a + 2.*sin(3*b)))
+            streak = .55*cos(9*a+sin(2*b)) + .45*sin(25*a+1.5*sin(b))
+            chisel = .1*stain + .04*grit
+            delta = .12*stain + .11*grit + .04*streak
+            weather = 0.
+            colour_bias=(0.,0.,0.)
+            if joints:
+                courses = 12 if kind in ('brick','english') else 8
+                y = v * courses
+                # Alternate rows of stretchers and headers in English brickwork.
+                across = courses if kind == 'english' and floor(y)%2 else courses//2
+                x = u * across + .5 * (floor(y) % 2)
+                bed = min(abs(x-round(x)) * n / across, abs(y-round(y)) * n / courses)
+                recess = clamp(1.-bed*.64)
+                face = speck(floor(x) % across, floor(y))
+                chisel += .18*face - .91*recess
+                delta += .22*face - .26*recess
+                weather = .11*recess
+            elif kind == 'timber':
+                vein = sin(23*a + 4*sin(4*a + .5*sin(2*b)) + .7*stain)
+                chisel = .06*vein + .035*stain
+                delta += .17*vein + .12*streak
+            elif kind == 'sheet':
+                seam = max(0., 1.-abs(4*u-round(4*u))*n/5)
+                chisel = .015*stain + .42*seam
+                delta += .08*streak-.18*seam
+                weather = .06*stain
+            elif kind in ('marble','tuff'):
+                field=weatherfield(u,v,6,5)+.5*weatherfield(u,v,17,21)
+                if kind == 'marble':
+                    vein=.19*exp(-19*abs(sin(a+1.49*sin(b)+2.3*field)))
+                    delta=.079*field+.097*grit-vein
+                    chisel=.022*field+.011*grit
+                    colour_bias=(.025*field,.011*field,0.)
+                else:
+                    delta=.249*field+.153*grit
+                    chisel=.057*field+.124*grit
+            elif kind == 'water':
+                wave=sin(6.*b+1.37*sin(3*a-.34*b)+.357*stain)
+                delta=.097*wave+.066*stain+.013*grit
+                chisel=.061*wave+.093*stain
+                weather=.042*stain
+            elif kind == 'canvas':
+                seam=max(0.,1.-abs(2.*u-round(2.*u))*n/4)
+                grain=weatherfield(u,v,7,9)
+                delta=.115*grain+.077*grit-.147*seam
+                chisel=.053*grit+.097*seam
+            elif kind == 'render':
+                # Rain tracks start at the slab edges and leach into older cement.
+                broad=weatherfield(u,v,5,7)+.38*weatherfield(u,v,11,16)
+                tracks=weatherfield(u+.003*stain,v,39,5)+.5*weatherfield(u,v,77,8)
+                damp=clamp(.064+.826*tracks-.773*broad+.258*grit)
+                scale=clamp(1.32*broad+.7*tracks+.73*grit-.17)
+                delta=.33*broad+.137*grit-.55*damp+.043*tracks-.131*scale
+                chisel=.132*grit+.117*broad-.51*scale
+                colour_bias=(.022*scale,.034*damp,-.042*scale)
+                weather=-.07*damp
+            elif kind == 'lapis':
+                line = 11*sin(a+.63*sin(2*b)) + 3.43*sin(5*b+a) + 1.7*stain
+                delta = .21*stain + .083*grit + .37*exp(-9*abs(sin(line)))
+                chisel = .021*stain + .016*grit
+                weather = .17*stain
+            elif kind == 'verdigris':
+                warp=.066*weatherfield(u,v,6,4)+.01*stain
+                oxide=weatherfield(u+warp,v,5,5)+.57*weatherfield(u,v,13,11)
+                rain=weatherfield(u+.12*warp,v,43,5)+.28*weatherfield(u,v,18,4)
+                bloom=.11*clamp((oxide-.213)*4.)
+                delta = .23*oxide+.13*rain+.068*grit
+                chisel=.053*oxide+.041*rain+.029*grit
+                weather=.112*oxide+.121*rain
+                colour_bias=(bloom,.32*bloom,.15*bloom)
+            elif kind == 'rolled':
+                grain=weatherfield(u,v,5,6)+.317*weatherfield(u,v,11,14)
+                streaks=weatherfield(u,v,33,6)
+                delta=.16*grain+.101*streaks+.063*grit
+                chisel=.035*grain+.015*grit
+                weather=.079*grain+.084*streaks
+                colour_bias=(.042*grain,.023*streaks,.036*streaks)
+            elif kind == 'bronze':
+                chisel *= .35
+                delta = .12*stain + .04*grit + .05*sin(32*b + .1*streak)
+                weather = .14*max(0., -stain)
+            elif kind == 'glass':
+                delta = .06*stain-.033*streak+.02*grit
+                chisel = .002*sin(4*a+3*b)
+            elif kind == 'slate':
+                lip = max(0.,1.-abs(6*v-round(6*v))*n/8)
+                delta += .11*streak - .27*lip
+                chisel += .045*sin(12*a) - .55*lip
+            row.append(chisel)
+            colour.extend([clamp(c*(1+delta)+t) for c,t in zip(rgb,colour_bias)] + [1.])
+            orm.extend((1., clamp(rough + weather - delta*.24), metal, 1.))
+        heights.append(row)
+    if joints:
+        occlusion = wall_occlusion(heights, n)
+        for i, ao in enumerate(occlusion):
+            for k in range(3):
+                colour[4*i+k] *= .5 + .5*clamp(ao)
+    for j in range(n):
+        for i in range(n):
+            dx = .5*(heights[j][i-1] - heights[j][(i+1)%n])
+            dy = .5*(heights[j-1][i] - heights[(j+1)%n][i])
+            fac = .5 / sqrt(1. + dx*dx + dy*dy)
+            normal.extend((.5 + fac*dx, .5 + fac*dy, .5 + fac, 1.))
 
-
-def make_metal_maps(prefix: str, base_rgb, patina_rgb, metallic: float, rough_base: float, seed: int, size: int = 192):
-    alb = [0.0] * (size * size * 4)
-    mr = [0.0] * (size * size * 4)
-    nrm = [0.0] * (size * size * 4)
-    heights = [0.0] * (size * size)
-    for y in range(size):
-        v = y / size
-        for x in range(size):
-            u = x / size
-            n1 = fbm(u, v, 6, seed, 3)
-            streak = value_noise(u * 3.0 % 1.0, v * 0.5 % 1.0, 12, seed + 99)
-            pat = max(0.0, min(1.0, (n1 - 0.52) * 2.4))
-            idx = (y * size + x) * 4
-            alb[idx] = base_rgb[0] * (1.0 - pat) + patina_rgb[0] * pat + (streak - 0.5) * 0.05
-            alb[idx + 1] = base_rgb[1] * (1.0 - pat) + patina_rgb[1] * pat + (streak - 0.5) * 0.05
-            alb[idx + 2] = base_rgb[2] * (1.0 - pat) + patina_rgb[2] * pat + (streak - 0.5) * 0.04
-            alb[idx + 3] = 1.0
-            rg = max(0.08, min(0.92, rough_base + pat * 0.22 + (streak - 0.5) * 0.08))
-            met = max(0.0, min(1.0, metallic * (1.0 - pat * 0.35)))
-            mr[idx] = 0.0
-            mr[idx + 1] = rg
-            mr[idx + 2] = met
-            mr[idx + 3] = 1.0
-            heights[y * size + x] = n1 * 0.6 + streak * 0.4
-    for y in range(size):
-        ym = (y - 1) % size
-        yp = (y + 1) % size
-        for x in range(size):
-            xm = (x - 1) % size
-            xp = (x + 1) % size
-            dx = (heights[y * size + xp] - heights[y * size + xm]) * 1.4
-            dy = (heights[yp * size + x] - heights[ym * size + x]) * 1.4
-            nx, ny, nz = -dx, -dy, 1.0
-            inv = 1.0 / math.sqrt(nx * nx + ny * ny + nz * nz)
-            idx = (y * size + x) * 4
-            nrm[idx] = nx * inv * 0.5 + 0.5
-            nrm[idx + 1] = ny * inv * 0.5 + 0.5
-            nrm[idx + 2] = nz * inv * 0.5 + 0.5
-            nrm[idx + 3] = 1.0
-    return (
-        make_image(f"{prefix}_alb", size, size, alb, "sRGB"),
-        make_image(f"{prefix}_mr", size, size, mr, "Non-Color"),
-        make_image(f"{prefix}_nrm", size, size, nrm, "Non-Color"),
-    )
-
-
-def build_pbr_mat(name: str, imgs, clearcoat: float = 0.0, coat_rough: float = 0.08):
-    mat = bpy.data.materials.new(name=name)
-    mat.use_nodes = True
+    mat = bpy.data.materials.new(name)
+    if not mat.node_tree:
+        mat.use_nodes = True
     mat.use_backface_culling = True
     nt = mat.node_tree
-    nodes = nt.nodes
-    links = nt.links
-    bsdf = nodes.get("Principled BSDF")
-    alb_img, mr_img, nrm_img = imgs
+    bs = nt.nodes.get('Principled BSDF')
 
-    tex_alb = nodes.new("ShaderNodeTexImage")
-    tex_alb.image = alb_img
-    links.new(tex_alb.outputs["Color"], bsdf.inputs["Base Color"])
+    def image(label, values, data=True):
+        img = bpy.data.images.new(name+' '+label, width=n, height=n, alpha=False)
+        if data:
+            img.colorspace_settings.name = 'Non-Color'
+        img.pixels.foreach_set(values)
+        img.update()
+        img.pack()
+        node = nt.nodes.new('ShaderNodeTexImage')
+        node.image = img
+        node.label = label
+        return node.outputs['Color']
 
-    tex_mr = nodes.new("ShaderNodeTexImage")
-    tex_mr.image = mr_img
-    sep = nodes.new("ShaderNodeSeparateColor")
-    links.new(tex_mr.outputs["Color"], sep.inputs["Color"])
-    links.new(sep.outputs["Green"], bsdf.inputs["Roughness"])
-    links.new(sep.outputs["Blue"], bsdf.inputs["Metallic"])
+    nt.links.new(image('albedo', colour, False), bs.inputs['Base Color'])
+    if kind == 'flagstone':
+        bs.inputs['Roughness'].default_value=rough
+        bs.inputs['Metallic'].default_value=metal
+    else:
+        channels = nt.nodes.new('ShaderNodeSeparateColor')
+        nt.links.new(image('surface', orm), channels.inputs[0])
+        nt.links.new(channels.outputs[1], bs.inputs['Roughness'])
+        nt.links.new(channels.outputs[2], bs.inputs['Metallic'])
+    if kind not in ('glass','satin','marble','rolled'):
+        bump = nt.nodes.new('ShaderNodeNormalMap')
+        nt.links.new(image('relief', normal), bump.inputs['Color'])
+        nt.links.new(bump.outputs['Normal'], bs.inputs['Normal'])
+    if glaze:
+        bs.inputs['Coat Weight'].default_value = glaze
+        bs.inputs['Coat Roughness'].default_value = .13
+    if glow:
+        bs.inputs['Emission Color'].default_value = (*glow[:3], 1.)
+        bs.inputs['Emission Strength'].default_value = glow[3]
+    _MATS[key] = mat
+    _TILES[key] = metres
 
-    tex_nrm = nodes.new("ShaderNodeTexImage")
-    tex_nrm.image = nrm_img
-    nmap = nodes.new("ShaderNodeNormalMap")
-    nmap.inputs["Strength"].default_value = 0.55
-    links.new(tex_nrm.outputs["Color"], nmap.inputs["Color"])
-    links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
 
-    if clearcoat > 0.0 and "Coat Weight" in bsdf.inputs:
-        bsdf.inputs["Coat Weight"].default_value = clearcoat
-        bsdf.inputs["Coat Roughness"].default_value = coat_rough
-    return mat
+def prepare():
+    _MATS.clear()
+    _TILES.clear()
+    for obj in list(bpy.context.scene.objects):
+        bpy.data.objects.remove(obj, do_unlink=True)
 
 
-def apply_box_uv(bm: bmesh.types.BMesh, scale: float = 0.25):
-    uv_layer = bm.loops.layers.uv.verify()
-    for face in bm.faces:
-        n = face.normal
-        ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
-        for loop in face.loops:
-            co = loop.vert.co
-            if az >= ax and az >= ay:
-                u, v = co.x * scale, co.y * scale
-            elif ax >= ay:
-                u, v = co.y * scale, co.z * scale
+def group(name):
+    global _title, _points, _faces, _surfaces, _uv, _smooth
+    _title = name
+    _points, _faces, _surfaces, _uv, _smooth = [], [], [], [], []
+
+
+def place(positions=((0.,0.,0.,0.),)):
+    """Reuse a mesh for each matching bay, including all its joinery and glass."""
+    mesh = bpy.data.meshes.new(_title)
+    mesh.from_pydata(_points, [], _faces)
+    mesh.update()
+    for key in dict.fromkeys(_surfaces):
+        mesh.materials.append(_MATS[key])
+    keys = list(dict.fromkeys(_surfaces))
+    mesh.polygons.foreach_set('material_index', [keys.index(k) for k in _surfaces])
+    mesh.polygons.foreach_set('use_smooth', _smooth)
+    uv = mesh.uv_layers.new(name='Surface')
+    uv.data.foreach_set('uv', _uv)
+    mesh.update()
+    count = 0
+    for x, y, z, angle, *scale in positions:
+        obj = bpy.data.objects.new(_title, mesh)
+        obj.location = (x,y,z)
+        obj.rotation_euler[2] = angle
+        if scale:
+            obj.scale = scale
+        bpy.context.collection.objects.link(obj)
+        count += 1
+    print(_title, len(mesh.loop_triangles)*count, 'triangles')
+
+
+def add(key, pts, faces, smooth=0, uv=None):
+    offset = len(_points)
+    _points.extend(pts)
+    tile = _TILES[key]
+    for k, face in enumerate(faces):
+        _faces.append(tuple(i+offset for i in face))
+        _surfaces.append(key)
+        _smooth.append(k < smooth)
+        if uv and k < len(uv):
+            coords = uv[k]
+        else:
+            # Project vertical faces on their own horizontal tangent, keeping
+            # all mortar beds level. Use planar mapping on paving and soffits.
+            a, b, c = [Vector(pts[i]) for i in face[:3]]
+            normal = (b-a).cross(c-a).normalized()
+            if abs(normal.z) > .8:
+                coords = [(pts[i][0], pts[i][1]) for i in face]
             else:
-                u, v = co.x * scale, co.z * scale
-            loop[uv_layer].uv = (u, v)
+                axis = Vector((-normal.y, normal.x, 0)).normalized()
+                up = normal.cross(axis)
+                coords = [(axis.dot(Vector(pts[i])), up.dot(Vector(pts[i]))) for i in face]
+        _uv.extend(a/tile for pair in coords for a in pair)
+
+
+def loft(key, rings, rounded=False, unwrap=False, close=True):
+    """Solid from CCW sections. Continuous arc-length UVs for turned surfaces."""
+    n = len(rings[0])
+    pts = [p for ring in rings for p in ring]
+    faces, uv = [], []
+    if unwrap:
+        u = [0.]
+        ref = max(rings, key=lambda r: (Vector(r[0])-Vector(r[1])).length)
+        for i in range(n):
+            u.append(u[-1] + (Vector(ref[i]) - Vector(ref[(i+1)%n])).length)
+        v = [rings[0][0][2]]
+    for k in range(len(rings)-1):
+        if unwrap:
+            v.append(v[-1]+(Vector(rings[k+1][0])-Vector(rings[k][0])).length)
+        for i in range(n):
+            a = k*n+i
+            b = k*n+(i+1)%n
+            faces.append((a,b,b+n,a+n))
+            if unwrap:
+                uv.append(((u[i],v[k]),(u[i+1],v[k]),(u[i+1],v[k+1]),(u[i],v[k+1])))
+    smooth = len(faces) if rounded else 0
+    if close:
+        faces.extend([tuple(reversed(range(n))), tuple(range(len(pts)-n,len(pts)))])
+    add(key, pts, faces, smooth, uv)
+
+
+def rect(x, y, z, w, d, cut=0., angle=0.):
+    a, b = w*.5, d*.5
+    c = min(cut,a*.99,b*.99)
+    poly = [(-a,-b),(a,-b),(a,b),(-a,b)] if c <= 0 else [
+        (-a+c,-b),(a-c,-b),(a,-b+c),(a,b-c),(a-c,b),(-a+c,b),(-a,b-c),(-a,-b+c)]
+    ca,sa = cos(angle),sin(angle)
+    return [(x+i*ca-j*sa, y+i*sa+j*ca, z) for i,j in poly]
+
+
+def block(key, x,y,z, w,d,h, cut=0., angle=0., bevel=0.):
+    b = min(bevel, min(w,d,h)*.49)
+    if b:
+        rings = [rect(x,y,z+t,w-2*q,d-2*q, max(cut,b)-.55*q,angle)
+                 for t,q in ((0,b),(b,0),(h-b,0),(h,b))]
+    else:
+        rings = [rect(x,y,z+t,w,d,cut,angle) for t in (0,h)]
+    loft(key, rings)
+
+
+def turn(key,x,y,profile,n=24,phase=0.,smooth=True):
+    loft(key,[[(x+r*cos(phase+tau*i/n), y+r*sin(phase+tau*i/n),z)
+               for i in range(n)] for r,z in profile],smooth,True)
+
+
+def sheet(key, xz, y, depth):
+    """Extrude a CCW elevation toward the rear."""
+    rings = [[(x, y+t, z) for x,z in reversed(xz)] for t in (0,depth)]
+    loft(key, rings)
+
+
+def sweep(key, path, r, n=6, smooth=True, axis=None):
+    """Parallel-transport a circular section along a centreline."""
+    pts = [Vector(p) for p in path]
+    rings = []
+    for i,p in enumerate(pts):
+        tangent = (pts[min(len(pts)-1,i+1)]-pts[max(0,i-1)]).normalized()
+        if not i:
+            ref = Vector(axis) if axis else Vector((1,0,0) if abs(tangent.x)<.8 else (0,1,0))
+        ref = (ref - tangent*ref.dot(tangent)).normalized()
+        side = tangent.cross(ref)
+        rings.append([tuple(p+r*(cos(tau*k/n)*ref+sin(tau*k/n)*side)) for k in range(n)])
+    loft(key, rings, smooth, True)
+
+
+def rod(key, start, end, r, n=6):
+    sweep(key,[start,end],r,n,n>4)
+
+
+def arch(key,x,y,z,rx,rz,t,d,n=20,start=0.,end=pi):
+    # Rectangular archivolt section with a continuously modelled intrados.
+    rings = []
+    for j in range(n+1):
+        a = start+(end-start)*j/n
+        rings.append([(x+(rx+s)*cos(a), y+b, z+(rz+s)*sin(a))
+                      for s,b in ((0,0),(t,0),(t,d),(0,d))])
+    loft(key,rings,close=abs(end-start)<tau-.0001)
+
+
+def ring(key,x,y,z,r,t,n=32,m=6):
+    rings = []
+    for i in range(n+1):
+        a = tau*i/n
+        rings.append([(x+(r+t*cos(-tau*k/m))*cos(a), y+(r+t*cos(-tau*k/m))*sin(a),
+                       z+t*sin(-tau*k/m)) for k in range(m)])
+    loft(key,rings,True,True,False)
+
+def map_courses(bm,material):
+    # Project in metres. A steep wall shares the same course level with its
+    # neighbour. The cap and plinth get a separate planar projection.
+    uv=bm.loops.layers.uv.verify()
+    bm.normal_update()
+    m=next(_TILES[key] for key,value in _MATS.items() if value==material)
+    for face in bm.faces:
+        nx,ny,nz=face.normal
+        for loop in face.loops:
+            x,y,z=loop.vert.co
+            if abs(nz)>.774:
+                u,v=x,y
+            elif abs(nx)>abs(ny):
+                u,v=y,z
+            else:
+                u,v=x,z
+            loop[uv].uv=(u/m,v/m)
 
 
 def finalize_bm(name: str, bm: bmesh.types.BMesh, mat, uv_scale: float = 0.25):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    apply_box_uv(bm, uv_scale)
+    map_courses(bm,mat)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
@@ -502,30 +687,14 @@ def build_exact_lunette(bm_glass: bmesh.types.BMesh, bm_steel: bmesh.types.BMesh
 
 
 def build():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    prepare()
+    finishes()
 
-    mat_granite = build_pbr_mat(
-        "HonedGranite",
-        make_stone_maps("granite", (0.31, 0.32, 0.33), (0.21, 0.22, 0.23), 8, 5, 0.58, 101, 192),
-    )
-    mat_travertine = build_pbr_mat(
-        "PinkTravertine",
-        make_stone_maps("travertine", (0.84, 0.72, 0.65), (0.64, 0.54, 0.48), 10, 5, 0.66, 202, 256),
-    )
-    mat_bronze = build_pbr_mat(
-        "BeauxArtsBronze",
-        make_metal_maps("bronze", (0.35, 0.28, 0.16), (0.22, 0.33, 0.26), 0.84, 0.36, 303, 192),
-    )
-    mat_steel = build_pbr_mat(
-        "ClerestorySteel",
-        make_metal_maps("steel", (0.18, 0.20, 0.22), (0.22, 0.25, 0.28), 0.78, 0.40, 404, 128),
-    )
-    mat_glass = build_pbr_mat(
-        "LunetteGlazing",
-        make_metal_maps("glass", (0.14, 0.24, 0.31), (0.22, 0.34, 0.42), 0.18, 0.10, 505, 128),
-        clearcoat=0.85,
-        coat_rough=0.08,
-    )
+    mat_granite = _MATS['granite']
+    mat_travertine = _MATS['travertine']
+    mat_bronze = _MATS['bronze']
+    mat_steel = _MATS['steel']
+    mat_glass = _MATS['glass']
 
     bm_granite = bmesh.new()
     bm_walls = bmesh.new()
@@ -578,11 +747,11 @@ def build():
         for bx in (-6.0, 0.0, 6.0):
             add_arch_opening_wall(bm_walls, "Y", y_wall, 1.05, bx - 3.05, bx + 3.05, 2.15, 7.10, 14.05, 1.65, segs=8)
             # Portal glazing + mullions inside arch
-            build_exact_lunette(bm_glass, bm_steel, "Y", sy * 8.42, bx, 7.10, 1.66, radial_spokes=3)
-            add_box_bounds(bm_glass, bx - 1.64, bx + 1.64, sy * 8.42 - 0.07, sy * 8.42 + 0.07, 2.25, 7.14)
+            build_exact_lunette(bm_glass, bm_steel, "Y", sy * 8.526, bx, 7.10, 1.66, radial_spokes=3)
+            add_box_bounds(bm_glass, bx - 1.64, bx + 1.64, sy * 8.526 - 0.07, sy * 8.526 + 0.07, 2.25, 7.14)
             for mx in (bx - 0.82, bx, bx + 0.82):
-                add_box(bm_steel, mx, sy * 8.42, 4.70, 0.14, 0.22, 4.90)
-            add_box(bm_steel, bx, sy * 8.42, 5.20, 3.30, 0.22, 0.16)
+                add_box(bm_steel, mx, sy * 8.526, 4.70, 0.14, 0.22, 4.90)
+            add_box(bm_steel, bx, sy * 8.526, 5.20, 3.30, 0.22, 0.16)
 
     # Side single-portal walls (X = +-11.80)
     for sx in (-1.0, 1.0):
@@ -590,19 +759,14 @@ def build():
         add_box_bounds(bm_walls, x_wall - 0.55, x_wall + 0.55, -7.25, -2.95, 2.15, 14.05)
         add_box_bounds(bm_walls, x_wall - 0.55, x_wall + 0.55, 2.95, 7.25, 2.15, 14.05)
         add_arch_opening_wall(bm_walls, "X", x_wall, 1.10, -3.00, 3.00, 2.15, 7.10, 14.05, 1.75, segs=8)
-        build_exact_lunette(bm_glass, bm_steel, "X", sx * 11.45, 0.0, 7.10, 1.76, radial_spokes=3)
-        add_box_bounds(bm_glass, sx * 11.45 - 0.07, sx * 11.45 + 0.07, -1.74, 1.74, 2.25, 7.14)
+        build_exact_lunette(bm_glass, bm_steel, "X", sx * 11.516, 0.0, 7.10, 1.76, radial_spokes=3)
+        add_box_bounds(bm_glass, sx * 11.516 - 0.07, sx * 11.516 + 0.07, -1.74, 1.74, 2.25, 7.14)
         for my in (-0.86, 0.0, 0.86):
-            add_box(bm_steel, sx * 11.45, my, 4.70, 0.22, 0.14, 4.90)
-        add_box(bm_steel, sx * 11.45, 0.0, 5.20, 0.22, 3.50, 0.16)
+            add_box(bm_steel, sx * 11.516, my, 4.70, 0.22, 0.14, 4.90)
+        add_box(bm_steel, sx * 11.516, 0.0, 5.20, 0.22, 3.50, 0.16)
 
-    # 3. Colossal Fluted Corinthian Columns (12 columns)
-    for sy in (-1.0, 1.0):
-        for cx in (-9.0, -3.0, 3.0, 9.0):
-            add_fluted_corinthian_column(bm_cols, cx, sy * 9.35, 2.22, 13.80, r_base=0.56)
-    for sx in (-1.0, 1.0):
-        for cy in (-3.35, 3.35):
-            add_fluted_corinthian_column(bm_cols, sx * 12.18, cy, 2.22, 13.80, r_base=0.54)
+    # 3. The paired end walls carry narrower versions of the same column.
+    add_fluted_corinthian_column(bm_cols,0.,0.,2.22,13.80,r_base=.56)
 
     # 4. Continuous Entablature, Modillioned Cornice & Upper Balustrade (Z = 13.75 .. 17.15 m)
     add_box_bounds(bm_walls, -12.55, 12.55, -9.55, 9.55, 13.75, 14.40)
@@ -645,7 +809,7 @@ def build():
         add_box_bounds(bm_walls, 8.85, 10.80, y_att - 0.42, y_att + 0.42, 15.65, 21.35)
         for lx in (-6.0, 0.0, 6.0):
             add_arch_opening_wall(bm_walls, "Y", y_att, 0.84, lx - 2.95, lx + 2.95, 15.65, 17.45, 21.35, 2.25, segs=8)
-            build_exact_lunette(bm_glass, bm_steel, "Y", sy * 6.42, lx, 17.42, 2.26, radial_spokes=4)
+            build_exact_lunette(bm_glass, bm_steel, "Y", sy * 6.798, lx, 17.42, 2.26, radial_spokes=4)
         add_box_bounds(bm_walls, -10.95, 10.95, y_att - 0.58, y_att + 0.58, 21.10, 21.55)
 
     # End gable attic walls (X = +-10.50) with giant semicircular thermal lunettes & vaulted gable top
@@ -670,12 +834,6 @@ def build():
                 @ Matrix.Diagonal((1.02, seg_l, 0.60, 1.0)),
                 verts=ret["verts"],
             )
-            # Tympanum infill slice above z=22.4
-            y_a = -r_g * math.cos(am)
-            z_a = 18.28 + r_g * math.sin(am)
-            if z_a > 22.4:
-                add_box_bounds(bm_walls, x_end - 0.38, x_end + 0.38, min(0.0, y_a), max(0.0, y_a), 22.30, z_a)
-
     # 6. Coffered Vault Core & 4 Transverse Travertine Barrel-Vault Ribs (Z = 17.84 .. 25.07 m)
     segs_v = 14
     r_vault = 6.55
@@ -750,16 +908,6 @@ def build():
         )
     add_box_bounds(bm_bronze, -10.10, 10.10, -0.20, 0.20, 25.82, 26.22, bevel=0.03)
 
-    # Monumental Beaux-Arts Station Clock above center front & back portals
-    for sy in (-1.0, 1.0):
-        cy_clk = sy * 9.35
-        add_box(bm_bronze, 0.0, cy_clk - sy * 0.10, 10.95, 2.50, 0.38, 1.85, bevel=0.04)
-        add_cyl(bm_bronze, 0.0, cy_clk, 10.95 - 0.15, 10.95 + 0.15, 1.02, 1.02, 24, rot_x=math.pi * 0.5)
-        # Dial face & clock hands
-        add_box(bm_walls, 0.0, cy_clk + sy * 0.12, 10.95, 1.42, 0.10, 1.42)
-        add_box(bm_bronze, 0.0, cy_clk + sy * 0.17, 11.18, 0.09, 0.08, 0.56)
-        add_box(bm_bronze, 0.22, cy_clk + sy * 0.17, 10.95, 0.48, 0.08, 0.09)
-
     # 4 Turned Beaux-Arts Bronze Lamp Standards on stair cheeks
     for sy in (-1.0, 1.0):
         for sx in (-1.0, 1.0):
@@ -768,51 +916,117 @@ def build():
             add_cyl(bm_bronze, lx, ly, 2.75, 3.40, 0.26, 0.18, 12)
             add_cyl(bm_bronze, lx, ly, 3.38, 4.45, 0.15, 0.11, 12)
             add_cyl(bm_bronze, lx, ly, 4.42, 4.62, 0.24, 0.28, 12)
-            add_cyl(bm_bronze, lx, ly, 4.60, 5.15, 0.26, 0.05, 10)
 
     finalize_bm("Bronze_Roof_Ornaments", bm_bronze, mat_bronze, 0.25)
     finalize_bm("Clerestory_Arch_Glazing", bm_glass, mat_glass, 0.30)
     finalize_bm("Clerestory_Steel_Mullions", bm_steel, mat_steel, 0.35)
     finalize_bm("Coffered_Vaults", bm_vaults, mat_travertine, 0.25)
-    finalize_bm("Corinthian_Columns", bm_cols, mat_travertine, 0.25)
+    col=finalize_bm("Corinthian_Columns",bm_cols,mat_travertine,.25)
+    for j,(x,y,z,a,sx,sy,sz) in enumerate(colonnade()):
+        post=col
+        if j:
+            post=bpy.data.objects.new("Corinthian_Columns",col.data)
+            bpy.context.collection.objects.link(post)
+        post.location=(x,y,z)
+        post.scale=(sx,sy,sz)
     finalize_bm("Granite_Plinth_Steps", bm_granite, mat_granite, 0.25)
     finalize_bm("Travertine_Walls_Entablature", bm_walls, mat_travertine, 0.25)
+    details()
 
-    out_path = parse_out_path()
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_glb = Path(tmp) / "out.glb"
-        bpy.ops.export_scene.gltf(
-            filepath=str(tmp_glb),
-            export_format="GLB",
-            export_yup=True,
-            export_apply=True,
-            export_materials="EXPORT",
-            export_normals=True,
-            export_texcoords=True,
-            export_cameras=False,
-            export_lights=False,
-            export_animations=False,
-            export_skins=False,
-            export_morph=False,
-            export_image_format="JPEG",
-            export_jpeg_quality=75,
-        )
-        glb = tmp_glb.read_bytes()
+def finishes():
+    finish('granite','HonedGranite','595768',.565,.062,'tuff',3.333,80)
+    finish('travertine','PinkTravertine','deb5a2',.704,.017,'block',3.274,131)
+    finish('bronze','BeauxArtsBronze','735437',.368,.637,'rolled',3.077,94,.122)
+    finish('steel','ClerestorySteel','303842',.361,.692,'bronze',2.723,76)
+    finish('glass','LunetteGlazing','1f4c62',.197,.352,'glass',2.914,84,.573)
+    finish('ivory','Opal lights','f5d8a0',.24,.083,'glass',2.412,71,.265,(1.,.479,.156,.653))
+    finish('gold','Gilt arch trim','d3a150',.267,.694,'bronze',1.86,76)
+    finish('carving','Carved travertine','e4c8ab',.647,.021,'marble',2.668,81)
 
-    json_len, _ = struct.unpack_from("<II", glb, 12)
-    doc = json.loads(glb[20 : 20 + json_len].decode("utf-8"))
-    bin_off = 20 + json_len
-    bin_len, _ = struct.unpack_from("<II", glb, bin_off)
-    bin_data = glb[bin_off + 8 : bin_off + 8 + bin_len]
-    for k in ("cameras", "lights", "skins", "animations"):
-        doc.pop(k, None)
-    if doc.get("buffers"):
-        exact_len = int(doc["buffers"][0]["byteLength"])
-        b64 = base64.b64encode(bin_data[:exact_len]).decode("ascii")
-        doc["buffers"][0] = {"byteLength": exact_len, "uri": f"data:application/octet-stream;base64,{b64}"}
-    out_path.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=True) + "\n", encoding="utf-8")
-    print(f"BUILT {out_path} ({out_path.stat().st_size} B)")
+
+def colonnade():
+    return ([(x,y,0.,0.,1.,1.,1.) for y in (-9.35,9.35) for x in (-9.,-3.,3.,9.)]+
+            [(x,y,0.,0.,.54/.56,.54/.56,1.) for y in (-3.35,3.35) for x in (-12.18,12.18)])
+
+
+def details():
+    group('Radiating acanthus above the fluted shafts')
+    for k in range(12):
+        a=k*pi/6
+        path=[]
+        for r,h,w in ((.461,12.616,.051),(.561,12.797,.228),(.68,13.118,.287),
+                      (.789,13.263,.186),(.862,13.112,.06)):
+            path.append(rect(r*cos(a),r*sin(a),h,.143,w,0.,a))
+        loft('carving',path,True)
+    place(colonnade())
+
+    # The station clocks carried laurel wreaths. The opposed flower reliefs
+    # recall Weinman's sunflower for Day and poppy for Night.
+    group('Laurel-wreathed clock and paired floral reliefs')
+    z=11.047
+    rod('bronze',(0,.222,z),(0,-.269,z),1.247,32)
+    rod('ivory',(0,-.177,z),(0,-.307,z),1.09,32)
+    arch('gold',0,-.356,z,1.092,1.092,.081,.261,32,0.,tau)
+    for j in range(12):
+        a=j*pi/6
+        rod('steel',(.849*cos(a),-.324,z+.849*sin(a)),(1.036*cos(a),-.324,z+1.036*sin(a)),.052,4)
+    rod('steel',(0,-.356,z),(-.532,-.356,z+.354),.057,5)
+    rod('steel',(0,-.356,z),(.716,-.356,z+.473),.046,5)
+    rod('gold',(0,-.171,z),(0,-.433,z),.106,8)
+    for j in range(24):
+        a=j*pi/12
+        x,h=1.37*cos(a),z+1.37*sin(a)
+        leaf=[(x+u*cos(a)-v*sin(a),h+u*sin(a)+v*cos(a))
+              for u,v in ((-.134,-.211),(.082,-.091),(.153,.218),(-.096,.109))]
+        sheet('carving',leaf,-.25,.348)
+    for s in (-1,1):
+        x=s*1.967
+        head=z+.357*s
+        rod('bronze',(x,.132,head),(x,-.177,head),.234,12)
+        n=8 if s==1 else 5
+        for j in range(n):
+            a=j*tau/n
+            petal=[(x+u*cos(a)-v*sin(a),head+u*sin(a)+v*cos(a)) for u,v in
+                   ((.134,-.086),(.379,-.144),(.516,0),(.379,.144),(.134,.086))]
+            sheet('carving',petal,-.148,.256)
+        sweep('carving',[(x+s*.131*sin(j*.851),-.047,head-(j+1)*.218) for j in range(5)],.093,4)
+    block('carving',0,-.087,9.338,5.104,.39,.257,.046)
+    place([(0.,-9.274,0.,0.),(0.,9.274,0.,pi),(12.349,0.,0.,pi/2),(-12.349,0.,0.,-pi/2)])
+
+    group('Ribbed opal lamps')
+    turn('ivory',0,0,[(.243,4.556),(.432,4.84),(.403,5.093),(.212,5.349)],12)
+    turn('bronze',0,0,[(.347,5.223),(.312,5.366),(.093,5.507)],10)
+    place([(x,y,0.,0.) for x in (-9.8,9.8) for y in (-11.4,11.4)])
+
+    group('Bronze ticket hall doors and illuminated fanlights')
+    for x in (-1.574,-.825,0.,.825,1.574):
+        block('bronze',x,-.169,2.171,.115,.187,3.041)
+    for s in (-1,1):
+        block('bronze',s*.795,-.137,2.247,1.529,.252,.792)
+        block('gold',s*.221,-.214,3.416,.068,.336,.934)
+    for h in (3.,5.117):
+        block('gold',0,-.198,h,3.287,.193,.147)
+    block('ivory',0,-.147,5.308,3.089,.134,.456)
+    arch('carving',0,-.942,7.102,1.664,1.664,.259,.418,14)
+    place([(x,-8.523,0.,.0) for x in (-6.,0.,6.)]+[(x,8.523,0.,pi) for x in (-6.,0.,6.)]+
+          [(11.519,0.,0.,pi/2),(-11.519,0.,0.,-pi/2)])
+
+    group('Masonry gable field beneath the moulding')
+    pediment=[(6.692*cos(.662+(pi-1.324)*k/18),18.274+6.692*sin(.662+(pi-1.324)*k/18))
+              for k in range(19)]
+    sheet('travertine',pediment,-10.886,.824)
+    # Small, paired grille panels in the narrow end walls.
+    for s in (-1,1):
+        x=s*6.317
+        block('carving',x,-12.393,5.408,2.48,.552,5.717,.023,bevel=.074)
+        block('bronze',x,-12.689,5.879,1.797,.174,4.787)
+        block('glass',x,-12.769,6.062,1.469,.089,4.406)
+        for j in range(3):
+            block('bronze',x+(j-1)*.417,-12.854,6.01,.065,.123,4.554)
+        for z in (6.945,8.215,9.485):
+            block('gold',x,-12.86,z,1.563,.114,.094)
+        block('carving',x,-12.467,11.083,2.754,.758,.214,.039)
+    place([(0.,0.,0.,pi/2),(0.,0.,0.,-pi/2)])
 
 
 if __name__ == "__main__":

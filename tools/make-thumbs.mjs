@@ -133,7 +133,7 @@ function renderSvg(item, built = false) {
   <line x1="18" y1="${baseY}" x2="222" y2="${baseY}" stroke="#7e7365" stroke-width="1.3"/>
   <line x1="120" y1="40" x2="120" y2="${baseY}" stroke="${pal.stroke}" stroke-opacity="0.2" stroke-width="0.8" stroke-dasharray="3 3"/>
 
-  ${sketch}
+${sketch}
 
   <text x="220" y="46" text-anchor="end" font-family="ui-monospace,monospace" font-size="6.6" fill="#6f6659">${esc(era.label.toUpperCase())}</text>
   <text x="18" y="46" font-family="ui-monospace,monospace" font-size="6.6" fill="#6f6659">${hb.min_m}–${hb.max_m}m</text>

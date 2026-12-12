@@ -67,7 +67,9 @@ a { color: var(--accent); }
   font-weight: 500;
 }
 .hero p { color: var(--muted); margin: 0 0 0.9rem; max-width: 58ch; }
+.hero picture { min-width: 0; }
 .hero-shot {
+  height: auto;
   width: 100%;
   border-radius: 10px;
   border: 1px solid var(--line);
@@ -109,6 +111,8 @@ a { color: var(--accent); }
 }
 .toolbar-group { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
 
+.toolbar-group[hidden] { display: none; }
+
 .stage-wrap {
   position: relative;
   width: 100%;
@@ -116,6 +120,7 @@ a { color: var(--accent); }
   background: linear-gradient(180deg, #5d84b3 0%, #dfcaa9 70%, #cbc0ad 100%);
 }
 #stage, #stage canvas { width: 100%; height: 100%; display: block; }
+#stage canvas { touch-action: none; }
 #plate-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 
 .stage-hud {
@@ -534,6 +539,11 @@ a { color: var(--accent); }
 
 /* On a phone only the selected plate carries its builder line, so the labels cover less of the scene. */
 @media (max-width: 600px) {
+  /* Keep the scrubber beside the model as the collection grows. */
+  .chip-strip { position: relative; min-width: 0; flex-wrap: nowrap; overflow-x: auto; padding-block: 0.2rem; }
+  .chip-strip .era-chip { flex: none; }
+  .stage-hud { padding: 0.38rem 0.6rem; line-height: 1.3; }
+  .hud-era { letter-spacing: 0.04em; }
   .maker-plate { font-size: 0.66rem; padding: 0.18rem 0.46rem; }
   .maker-plate:not(.is-selected):not(.is-live) .plate-maker { display: none; }
 }

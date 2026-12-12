@@ -80,7 +80,11 @@ function syncActiveUI(entry) {
   hudTitleEl.textContent = entry.displayTitle;
 
   for (const chip of builtChipsEl.querySelectorAll('.era-chip')) {
-    chip.classList.toggle('is-active', chip.dataset.id === entry.id);
+    const active = chip.dataset.id === entry.id;
+    chip.classList.toggle('is-active', active);
+    if (active && builtChipsEl.scrollWidth > builtChipsEl.clientWidth) {
+      builtChipsEl.scrollLeft = chip.offsetLeft - (builtChipsEl.clientWidth - chip.offsetWidth) / 2;
+    }
   }
   for (const card of listEl.querySelectorAll('.plot-card')) {
     card.classList.toggle('is-selected', card.dataset.id === entry.id);
@@ -94,11 +98,11 @@ function selectMonument(id, { fly = false, instant = false, push = false } = {})
   const hash = `#${id}`;
   if (push && window.location.hash !== hash) window.history.pushState(null, '', hash);
   viewer.selectItem(id);
+  syncActiveUI(entry);
   if (fly) {
     setOrbitModeUI();
     viewer.focusMonument(id, { instant });
   }
-  syncActiveUI(entry);
   renderInspector(entry);
   return true;
 }
@@ -112,9 +116,20 @@ function selectDefaultMonument() {
   if (preferred) selectMonument(preferred.id, { fly: true, instant: true });
 }
 
+function showStage() {
+  const rect = stageEl.getBoundingClientRect();
+  if (rect.top < 0 || rect.bottom > window.innerHeight) {
+    stageEl.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      block: 'center',
+    });
+  }
+}
+
 function restoreMonumentFromHash() {
   const id = window.location.hash.slice(1);
   if (!id || !timeline?.byId.has(id)) return false;
+  showStage();
   return selectMonument(id, { fly: true });
 }
 
@@ -123,7 +138,7 @@ window.addEventListener('hashchange', () => {
   if (window.location.hash && timeline.byId.has(window.location.hash.slice(1))) {
     restoreMonumentFromHash();
   } else {
-    viewer.focusOverview();
+    showOverview();
   }
 });
 
@@ -143,7 +158,10 @@ function renderTimelineControls() {
     dot.style.background = entry.era.colorHex;
     const label = el('span', '', `${entry.shortYear} · ${entry.shortName}`);
     chip.append(dot, label);
-    chip.addEventListener('click', () => selectMonument(entry.id, { fly: true, push: true }));
+    chip.addEventListener('click', () => {
+      selectMonument(entry.id, { fly: true, push: true });
+      showStage();
+    });
     builtChipsEl.appendChild(chip);
   }
   if (!builtEntries.length) {
@@ -159,7 +177,10 @@ function renderTimelineControls() {
     btn.title = `${span.rangeLabel} (${span.count} monuments)`;
     btn.addEventListener('click', () => {
       const target = span.members.find((m) => m.built) ?? span.members[0];
-      if (target) selectMonument(target.id, { fly: true, push: true });
+      if (target) {
+        selectMonument(target.id, { fly: true, push: true });
+        showStage();
+      }
     });
     eraJumpChipsEl.appendChild(btn);
   }
@@ -221,8 +242,8 @@ function renderInspector(entry) {
   const flyBtn = el('button', 'btn', 'Fly to monument');
   flyBtn.type = 'button';
   flyBtn.addEventListener('click', () => {
-    setOrbitModeUI();
-    viewer.focusMonument(entry.id);
+    selectMonument(entry.id, { fly: true, push: true });
+    showStage();
   });
   actions.appendChild(flyBtn);
 
@@ -282,7 +303,7 @@ function renderList() {
     }
     card.addEventListener('click', () => {
       selectMonument(entry.id, { fly: true, push: true });
-      stageEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showStage();
     });
     listEl.appendChild(card);
   }
@@ -306,6 +327,7 @@ function renderCredits() {
       a.addEventListener('click', (e) => {
         e.preventDefault();
         selectMonument(m.id, { fly: true, push: true });
+        showStage();
       });
       li.appendChild(a);
     });
@@ -341,18 +363,26 @@ lightingBtn.addEventListener('click', () => {
   lightingBtn.textContent = duskMode ? 'Dusk · Switch to Golden Hour' : 'Golden Hour / Dusk';
 });
 
-overviewBtn.addEventListener('click', () => {
+function showOverview() {
   setOrbitModeUI();
-  viewer.focusOverview();
   hudEraEl.textContent = '4D Chronological Promenade · 600 BCE – 1985';
   hudTitleEl.textContent = 'Full Historical Arc Overview';
+  viewer.focusOverview();
+}
+
+overviewBtn.addEventListener('click', () => {
+  if (window.location.hash) window.history.pushState(null, '', window.location.pathname + window.location.search);
+  showOverview();
 });
 
 eraRangeEl.addEventListener('input', () => {
   if (!timeline) return;
   const idx = Number(eraRangeEl.value);
   const entry = timeline.ordered[idx];
-  if (entry) selectMonument(entry.id, { fly: true });
+  if (entry) {
+    window.history.replaceState(null, '', '#' + entry.id);
+    selectMonument(entry.id, { fly: true });
+  }
 });
 
 eraPrevBtn.addEventListener('click', () => {

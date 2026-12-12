@@ -5,10 +5,12 @@
 import { buildScenery, harbour } from './scenery.js';
 import * as THREE from '../vendor/three.mjs';
 import { disposeModel, loadPartModel } from './gltf-loader.js';
-import { PieceStreamer, fogDensityForDistance, framingScale, profileFromEnvironment } from './piece-budget.js';
+import { PieceStreamer, fogDensityForDistance, profileFromEnvironment } from './piece-budget.js';
 import { createPlateOverlay } from './plate-layout.js';
 import {
   buildTimelineLayout,
+  modelYaw,
+  planMonumentFocus,
   planOverview,
   PLINTH_RADIUS,
   PROMENADE_RADIUS,
@@ -195,6 +197,8 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
   renderer.toneMappingExposure = SKY_THEMES.golden.exposure;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.domElement.tabIndex = 0;
+  renderer.domElement.setAttribute('aria-label', 'Landmark viewer. Drag to orbit. Pinch, scroll or press plus and minus to zoom.');
   container.appendChild(renderer.domElement);
 
   // Sky dome & PMREM environment reflections
@@ -376,6 +380,8 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
   let mode = 'orbit';
   let dusk = false;
   let selectedId = null;
+  let focusedId = null;
+  let automaticFrame = false;
 
   const target = new THREE.Vector3(0, 12, 0);
   let sphRadius = 64;
@@ -445,6 +451,15 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     mode = 'orbit';
     // Shortest angular delta for theta
     let dTheta = ((toTheta - sphTheta + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      flight = null;
+      target.copy(toTarget);
+      sphRadius = toRadius;
+      sphTheta = toTheta;
+      sphPhi = toPhi;
+      syncCamera();
+      return;
+    }
     flight = {
       start: performance.now(),
       duration: durationMs,
@@ -495,11 +510,15 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
   }
 
   function resize() {
-    const w = Math.max(320, container.clientWidth);
+    const w = Math.max(1, container.clientWidth);
     const h = Math.max(320, container.clientHeight);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
+    if (automaticFrame && mode === 'orbit') {
+      if (focusedId) focusMonument(focusedId, { instant: true });
+      else focusOverview({ instant: true });
+    }
   }
 
   function makePlate(entry) {
@@ -728,22 +747,14 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
   function focusMonument(id, { instant = false } = {}) {
     const entry = timeline?.byId.get(id);
     if (!entry) return;
-    const builtInfo = builtGroups.get(id);
-    const height = builtInfo?.height ?? entry.geometry?.height_m ?? 18;
-
-    // Position the camera gracefully on the walkway side looking at the monument in 3/4 golden-hour angle
-    const inwardX = -entry.spine.radX * entry.side;
-    const inwardZ = -entry.spine.radZ * entry.side;
-    const sideBiasX = entry.spine.tanX * 0.48;
-    const sideBiasZ = entry.spine.tanZ * 0.48;
-    const viewDir = new THREE.Vector3(inwardX + sideBiasX, 0, inwardZ + sideBiasZ).normalize();
-
-    const destTarget = new THREE.Vector3(entry.position.x, Math.max(6, height * 0.44), entry.position.z);
-    // Back off on narrow (portrait) canvases so the monument stays inside the frame.
-    const destRadius = Math.max(53, height * 2.12) * framingScale(camera.aspect);
-    const destTheta = Math.atan2(viewDir.x, viewDir.z);
-    const destPhi = 1.32;
-
+    focusedId = id;
+    automaticFrame = true;
+    const plan = planMonumentFocus(entry, {
+      aspect: camera.aspect, fovDeg: camera.fov, bottomInset: hudInset(),
+      topInset: entry.built ? 54 / Math.max(320, container.clientHeight) : 0,
+    });
+    const destTarget = new THREE.Vector3(plan.target.x, plan.target.y, plan.target.z);
+    const { radius: destRadius, theta: destTheta, phi: destPhi } = plan;
     if (instant) {
       flight = null;
       mode = 'orbit';
@@ -767,6 +778,8 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
   }
 
   function focusOverview({ instant = false } = {}) {
+    focusedId = null;
+    automaticFrame = true;
     // Landscape keeps the view across the crescent; an upright phone looks along the arc instead so
     // that both ends fit (see planOverview in timeline.js).
     const plan = planOverview({ aspect: camera.aspect, fovDeg: camera.fov, maxRadius: MAX_OVERVIEW_RADIUS, bottomInset: hudInset() });
@@ -792,6 +805,8 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     flight = null;
     mode = nextMode === 'walk' ? 'walk' : 'orbit';
     if (mode === 'walk') {
+      focusedId = null;
+      automaticFrame = false;
       // Place visitor on the golden promenade right beside the selected landmark, facing chronologically
       const entry = timeline?.byId.get(selectedId) ?? timeline?.ordered.find((e) => e.built) ?? timeline?.ordered[0];
       if (entry) {
@@ -906,7 +921,7 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     const height = Math.max(10, entry.geometry?.height_m ?? 18);
     const group = new THREE.Group();
     group.position.set(entry.position.x, 0, entry.position.z);
-    group.rotation.y = entry.facingYaw;
+    group.rotation.y = modelYaw(entry);
     group.userData = { id: entry.id, kind: 'built' };
     const proxy = makeProxy(entry.id, height);
     group.add(proxy);
@@ -1023,7 +1038,18 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
   }
 
   // Pointer orbit / look + click picking
-  let dragging = false;
+  const pointers = new Map();
+  function pinchSpan() {
+    const [a, b] = pointers.values();
+    return Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY));
+  }
+
+  function zoom(factor) {
+    automaticFrame = false;
+    sphRadius = THREE.MathUtils.clamp(sphRadius * factor, 20, orbitMaxRadius);
+    syncCamera();
+  }
+
   let moved = false;
   let lastX = 0;
   let lastY = 0;
@@ -1031,8 +1057,8 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
   const pointer = new THREE.Vector2();
 
   renderer.domElement.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    moved = false;
+    pointers.set(e.pointerId, e);
+    moved = pointers.size > 1;
     flight = null;
     lastX = e.clientX;
     lastY = e.clientY;
@@ -1040,10 +1066,18 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
   });
 
   renderer.domElement.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
+    if (!pointers.has(e.pointerId)) return;
+    const span = pointers.size === 2 ? pinchSpan() : 0;
+    pointers.set(e.pointerId, e);
+    if (pointers.size > 1) {
+      if (span && mode === 'orbit') zoom(span / pinchSpan());
+      return;
+    }
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
-    if (Math.hypot(dx, dy) > 3) moved = true;
+    if (!moved && Math.hypot(dx, dy) <= 3) return;
+    moved = true;
+    automaticFrame = false;
     lastX = e.clientX;
     lastY = e.clientY;
     if (mode === 'orbit') {
@@ -1056,9 +1090,15 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
     syncCamera();
   });
 
-  renderer.domElement.addEventListener('pointerup', (e) => {
-    dragging = false;
-    if (!moved) {
+  function releasePointer(e) {
+    if (!pointers.delete(e.pointerId)) return;
+    if (pointers.size) {
+      const [remaining] = pointers.values();
+      lastX = remaining.clientX;
+      lastY = remaining.clientY;
+      return;
+    }
+    if (!moved && e.type === 'pointerup') {
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -1068,18 +1108,28 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
         onSelect?.(hits[0].object.userData.id);
       }
     }
-  });
+  }
+  renderer.domElement.addEventListener('pointerup', releasePointer);
+  renderer.domElement.addEventListener('pointercancel', releasePointer);
+  renderer.domElement.addEventListener('lostpointercapture', releasePointer);
 
   renderer.domElement.addEventListener('wheel', (e) => {
     e.preventDefault();
     flight = null;
     if (mode === 'orbit') {
-      sphRadius = THREE.MathUtils.clamp(sphRadius * (1 + e.deltaY * 0.0012), 20, orbitMaxRadius);
-      syncCamera();
+      zoom(Math.exp(THREE.MathUtils.clamp(e.deltaY * 0.0012, -0.6, 0.6)));
     } else {
       stepWalk(-Math.sign(e.deltaY) * 6, 0);
     }
   }, { passive: false });
+
+  renderer.domElement.addEventListener('keydown', (e) => {
+    if (mode !== 'orbit' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!['+', '=', '-'].includes(e.key)) return;
+    e.preventDefault();
+    flight = null;
+    zoom(e.key === '-' ? 1.2 : 1 / 1.2);
+  });
 
   window.addEventListener('keydown', (e) => {
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
@@ -1096,6 +1146,16 @@ export function createTimelineViewer({ container, plateLayer, onSelect }) {
   // `rank` pushes a label down the priority order: monument plates first, then live badges, then
   // the era mileposts, so the labels that name a monument win the space.
   function pushPlate(id, el, worldX, worldY, worldZ, maxDist, rank = 0) {
+    // A focused model already has a caption. Keep its maker at the upper edge
+    // and restore the other wayfinding plates in Overview and Walk Timeline.
+    if (focusedId) {
+      if (id === focusedId) {
+        plateItems.push({ id, el, x: plateW / 2, y: 0, depth: 0 });
+      } else {
+        plateOverlay.hide(el);
+      }
+      return;
+    }
     proj.set(worldX, worldY, worldZ);
     const dist = camera.position.distanceTo(proj);
     proj.project(camera);

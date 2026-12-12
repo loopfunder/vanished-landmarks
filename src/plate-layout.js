@@ -144,6 +144,7 @@ export function createPlateOverlay() {
     return compact ? { w: 14 + 7 * short.length, h: 20 } : { w: 200, h: 34 };
   }
   function hide(el) {
+    if (!el.inert) el.inert = true;
     el.style.opacity = '0';
     el.style.pointerEvents = 'none';
   }
@@ -160,6 +161,7 @@ export function createPlateOverlay() {
         hide(el);
         return;
       }
+      if (el.inert) el.inert = false;
       el.classList.toggle('is-compact', o.mode === 'compact');
       el.style.opacity = o.mode === 'compact' ? '0.82' : '1';
       el.style.pointerEvents = 'auto';

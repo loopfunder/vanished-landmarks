@@ -214,6 +214,58 @@ function orbitDir(theta, phi) {
   return { x: Math.sin(phi) * Math.sin(theta), y: Math.cos(phi), z: Math.sin(phi) * Math.cos(theta) };
 }
 
+// Viewing angles from the walkway, in degrees. Look along the temple portico and
+// through the courtyard. Use the gap between opposite plots for a tall skyline.
+const VIEWS = {
+  p001: [22, 19], p002: [23, 21], p003: [-21, 20], p004: [-20, 21],
+  p005: [20, 14], p006: [0, 17], p007: [-25, 15], p009: [6, 19],
+  p011: [0, 13], p021: [-16, 15],
+};
+
+// Most fronts are on local +Z. Kowloon's open court faces east (+X).
+export function modelYaw(entry) {
+  // Angle these on their plinths so the approach passes between opposing roofs.
+  if (entry.id === 'p006') return entry.facingYaw + Math.PI / 10;
+  if (entry.id === 'p011') return entry.facingYaw + Math.PI / 9;
+  if (entry.id === 'p009') return entry.facingYaw - Math.PI / 2;
+  return entry.facingYaw;
+}
+
+// Fit the *rotated* registry bounds, leaving separate bands for the maker and caption.
+// Unlike backing off by height alone, this also frames a very low, wide temple.
+export function planMonumentFocus(entry, { aspect, fovDeg = 44, topInset = 0, bottomInset = 0 }) {
+  const { x, z } = entry.position;
+  const { min, max } = entry.geometry?.bounds ?? { min: [-10, 0, -10], max: [10, 18, 10] };
+  const yaw = modelYaw(entry);
+  const points = [];
+  for (const dx of [min[0], max[0]]) {
+    for (const y of [min[1], max[1]]) {
+      for (const dz of [min[2], max[2]]) {
+        points.push({
+          x: x + dx * Math.cos(yaw) + dz * Math.sin(yaw),
+          y,
+          z: z + dz * Math.cos(yaw) - dx * Math.sin(yaw),
+        });
+      }
+    }
+  }
+  const [azimuth, elevation] = VIEWS[entry.id] ?? [0, 17];
+  const theta = entry.facingYaw + azimuth * Math.PI / 180;
+  const phi = (90 - elevation) * Math.PI / 180;
+  const free = Math.max(0.4, 1 - topInset - bottomInset);
+  const ty = Math.tan(fovDeg * Math.PI / 360);
+  const { target, distance } = fitOrbitToPoints({
+    points, target: { x, y: (min[1] + max[1]) / 2, z }, dir: orbitDir(theta, phi),
+    aspect: aspect / free, fovDeg: 2 * Math.atan(ty * free) * 180 / Math.PI, margin: 0.075,
+  });
+  // Lower the aim along screen-up by the difference between the two bands.
+  const shift = (bottomInset - topInset) * ty * distance;
+  target.x += Math.sin(theta) * Math.cos(phi) * shift;
+  target.y -= Math.sin(phi) * shift;
+  target.z += Math.cos(theta) * Math.cos(phi) * shift;
+  return { target, radius: distance, theta, phi };
+}
+
 // Orbit camera for the full-arc overview. Landscape canvases keep the long-standing view across the
 // crescent. Seen that way the arc is close to 600 m wide, so an upright phone would have to back off
 // past a kilometre to fit it; instead the camera swings round to look along the arc, the ancient end

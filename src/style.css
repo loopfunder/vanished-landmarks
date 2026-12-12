@@ -67,7 +67,9 @@ a { color: var(--accent); }
   font-weight: 500;
 }
 .hero p { color: var(--muted); margin: 0 0 0.9rem; max-width: 58ch; }
+.hero picture { min-width: 0; }
 .hero-shot {
+  height: auto;
   width: 100%;
   border-radius: 10px;
   border: 1px solid var(--line);

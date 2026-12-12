@@ -4,8 +4,8 @@
   "generated_by": "tools/registry/build-parts-index.mjs",
   "counts": {
     "total": 30,
-    "built": 5,
-    "open": 25,
+    "built": 10,
+    "open": 20,
     "city_plots_total": 120
   },
   "credits": [
@@ -41,6 +41,41 @@
         {
           "id": "p005",
           "title": "Old London Bridge Gatehouse Span (c. 1600)"
+        }
+      ]
+    },
+    {
+      "handle": "~studio-vet-beta",
+      "towers": [
+        {
+          "id": "p006",
+          "title": "Temple of Artemis at Ephesus (c. 350 BCE)"
+        }
+      ]
+    },
+    {
+      "handle": "~kestrel-workshop",
+      "towers": [
+        {
+          "id": "p007",
+          "title": "Pharos Lighthouse of Alexandria (c. 280 BCE)"
+        }
+      ]
+    },
+    {
+      "handle": "~loopfunder-team",
+      "towers": [
+        {
+          "id": "p009",
+          "title": "Kowloon Walled City Central Courtyard (1985)"
+        },
+        {
+          "id": "p011",
+          "title": "Singer Building Tower Crown (1908)"
+        },
+        {
+          "id": "p021",
+          "title": "Babylon Ishtar Gate Double Portal (575 BCE)"
         }
       ]
     }
@@ -147,7 +182,7 @@
         },
         "preview": "thumbs/slot-p001.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p001/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p001/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -160,22 +195,22 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "35312163715fc21dc9432a352b7c0178a28b2b8021fb5b9cf28b3d9b9fef9519",
-        "total_bytes": 1817625
+        "bundle_sha256": "4c3289e0b846e0396b8e681889c9a9e75f842d830a3ab3fbb7bd26d2e877423c",
+        "total_bytes": 1817101
       },
       "geometry": {
-        "triangles": 18628,
-        "vertices": 35824,
-        "parts": 7,
-        "materials": 5,
-        "textures": 15,
+        "triangles": 32300,
+        "vertices": 60000,
+        "parts": 100,
+        "materials": 8,
+        "textures": 20,
         "height_m": 26.22,
-        "surface_area_m2": 21255.64,
+        "surface_area_m2": 22050.33,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.1719,
-        "distinct_normals": 208,
-        "total_bytes": 1817625,
+        "off_axis_area_share": 0.1771,
+        "distinct_normals": 494,
+        "total_bytes": 1817101,
         "file_count": 3,
         "bounds": {
           "min": [
@@ -194,7 +229,7 @@
             24.19999885559082
           ]
         },
-        "fingerprint_hash": "af5de74a85259c902a5fba2a723e914a448bdffc05823f8b53056dd5b88ecc90"
+        "fingerprint_hash": "b725c2b93f0518a38a69ef69d0805ef7a31289f4613d902243b8b7d28b697348"
       }
     },
     {
@@ -243,7 +278,7 @@
         },
         "preview": "thumbs/slot-p002.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p002/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p002/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -256,22 +291,22 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "d2cff0d05780e89f9a1864582fde3a6a0abd83dd3b380cd9ffa700d1d98a2204",
-        "total_bytes": 1848329
+        "bundle_sha256": "9358e3aba4b35aafe8e9c1a0ba48b2217751a7632cdbd40d8751e49186979a49",
+        "total_bytes": 2091882
       },
       "geometry": {
-        "triangles": 18684,
-        "vertices": 36572,
-        "parts": 6,
-        "materials": 6,
-        "textures": 18,
-        "height_m": 24.15,
-        "surface_area_m2": 13656.31,
+        "triangles": 29764,
+        "vertices": 57175,
+        "parts": 119,
+        "materials": 8,
+        "textures": 23,
+        "height_m": 24.91,
+        "surface_area_m2": 14377.66,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.1749,
-        "distinct_normals": 224,
-        "total_bytes": 1848329,
+        "off_axis_area_share": 0.2252,
+        "distinct_normals": 689,
+        "total_bytes": 2091882,
         "file_count": 3,
         "bounds": {
           "min": [
@@ -280,17 +315,17 @@
             -12.739999771118164
           ],
           "max": [
-            13.399999618530273,
-            24.150001525878906,
+            13.501190519412997,
+            24.91200065612793,
             12.739999771118164
           ],
           "extent": [
-            26.799999237060547,
-            24.150001525878906,
+            26.90119013794327,
+            24.91200065612793,
             25.479999542236328
           ]
         },
-        "fingerprint_hash": "5eec2d576e3b292abbfc0e0e900f3136ad3a0c1c217f9c4190cfc8bd09b9c2b1"
+        "fingerprint_hash": "5ebaf8b6ef361cb92082a9a9a30c8972a1fa008645bc6bd876ff6252bbb41a49"
       }
     },
     {
@@ -339,7 +374,7 @@
         },
         "preview": "thumbs/slot-p003.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p003/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p003/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -352,22 +387,22 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "772f498f12f7e677dadf7f47a2a36f6bcc4d75a402b86d9efeb387dbf95f325d",
-        "total_bytes": 1171366
+        "bundle_sha256": "a94b6948f49d71af2e537f68fa345b5ce241de20eef326bb6132a8268c6555f0",
+        "total_bytes": 1278828
       },
       "geometry": {
-        "triangles": 12336,
-        "vertices": 21870,
-        "parts": 6,
-        "materials": 5,
-        "textures": 15,
-        "height_m": 20.4,
-        "surface_area_m2": 13257.68,
+        "triangles": 46552,
+        "vertices": 66226,
+        "parts": 219,
+        "materials": 8,
+        "textures": 22,
+        "height_m": 21.69,
+        "surface_area_m2": 14271.92,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.1728,
-        "distinct_normals": 190,
-        "total_bytes": 1171366,
+        "off_axis_area_share": 0.1772,
+        "distinct_normals": 852,
+        "total_bytes": 1278828,
         "file_count": 3,
         "bounds": {
           "min": [
@@ -377,16 +412,16 @@
           ],
           "max": [
             13.399999618530273,
-            20.399999618530273,
+            21.694000005722046,
             11.694999694824219
           ],
           "extent": [
             26.799999237060547,
-            20.399999618530273,
+            21.694000005722046,
             23.389999389648438
           ]
         },
-        "fingerprint_hash": "856ad02dab8818ae21965dcd93cab4ed5bd83aaf8638d9bb5a20d3e1a7116a21"
+        "fingerprint_hash": "2de2c8b9a3d50a53d736d921c7e9e2e49b9c58e377e494a9f7536f552ff87689"
       }
     },
     {
@@ -435,7 +470,7 @@
         },
         "preview": "thumbs/slot-p004.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p004/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p004/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -448,41 +483,41 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "2980e3b8868ca9376c0f9b52b4f6c6784551a5ddc526eb4c992d7c6f1b9f0254",
-        "total_bytes": 604613
+        "bundle_sha256": "da4f92b3fb177b7220d91f46e52369af7632181f74758556159a9864448148dd",
+        "total_bytes": 1334438
       },
       "geometry": {
-        "triangles": 5260,
-        "vertices": 10234,
-        "parts": 7,
-        "materials": 7,
-        "textures": 21,
+        "triangles": 17432,
+        "vertices": 30971,
+        "parts": 126,
+        "materials": 8,
+        "textures": 22,
         "height_m": 22.41,
-        "surface_area_m2": 10552.21,
+        "surface_area_m2": 12848.48,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.2098,
-        "distinct_normals": 124,
-        "total_bytes": 604613,
+        "off_axis_area_share": 0.189,
+        "distinct_normals": 440,
+        "total_bytes": 1334438,
         "file_count": 3,
         "bounds": {
           "min": [
-            -13.533980369567871,
+            -13.750500368230016,
             0,
-            -12.09999942779541
+            -12.373499870300293
           ],
           "max": [
-            13.533980369567871,
+            13.750500368230016,
             22.40999984741211,
-            11.800000190734863
+            14.341002029120583
           ],
           "extent": [
-            27.067960739135742,
+            27.501000736460032,
             22.40999984741211,
-            23.899999618530273
+            26.714501899420874
           ]
         },
-        "fingerprint_hash": "3a93d53b6f97ad17ef7b5bd0f74b1dabbbb71d4a1e7c766a4e776d92378c5165"
+        "fingerprint_hash": "b39427e9f0b9c106c07d90e630300edb815372491e99a31ba9bf86b5f4b63a64"
       }
     },
     {
@@ -531,7 +566,7 @@
         },
         "preview": "thumbs/slot-p005.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p005/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p005/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -544,41 +579,41 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "3ec94fdcf0de479d4f73e54274428517cfa991332186db1d84a1351bde8e0efc",
-        "total_bytes": 1178784
+        "bundle_sha256": "6ede12005ebc882ec9c75c2e1a903d854689a5b5a9882f222045b98ac8a706b9",
+        "total_bytes": 1864654
       },
       "geometry": {
-        "triangles": 11278,
-        "vertices": 22204,
-        "parts": 7,
-        "materials": 7,
-        "textures": 21,
+        "triangles": 33466,
+        "vertices": 62424,
+        "parts": 266,
+        "materials": 9,
+        "textures": 24,
         "height_m": 28.05,
-        "surface_area_m2": 14796.79,
+        "surface_area_m2": 17412.45,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.2383,
-        "distinct_normals": 88,
-        "total_bytes": 1178784,
+        "off_axis_area_share": 0.1895,
+        "distinct_normals": 624,
+        "total_bytes": 1864654,
         "file_count": 3,
         "bounds": {
           "min": [
-            -13.989999771118164,
+            -14.263502948900685,
             0,
             -11.699999809265137
           ],
           "max": [
-            13.989999771118164,
+            14.263502948900685,
             28.05000114440918,
             11.699999809265137
           ],
           "extent": [
-            27.979999542236328,
+            28.52700589780137,
             28.05000114440918,
             23.399999618530273
           ]
         },
-        "fingerprint_hash": "55246c987d6b19c130ddd85dd6b9adfb06e4d8927a05157d1793417ade88fc13"
+        "fingerprint_hash": "b840e62daf40efb4a256359f64060003bfd40546885b01a1b1410575d5718d19"
       }
     },
     {
@@ -588,8 +623,8 @@
       "tier": "starter",
       "points": 5,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~studio-vet-beta",
       "arrivedAt": null,
       "plot_center": [
         105,
@@ -616,7 +651,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p006.svg",
+      "preview": "shots/parts/p006.jpg",
       "detail": {
         "summary": "Double-peripteral white marble dipteros with sculpted column drums, deep pronaos, and carved pediment atop a stepped crepidoma.",
         "tier": "starter",
@@ -627,13 +662,55 @@
         },
         "preview": "thumbs/slot-p006.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p006/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p006/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p006/part.gltf",
+        "metaUrl": "parts/p006/part.json",
+        "title": "Temple of Artemis at Ephesus (c. 350 BCE)",
+        "note": "1:4 reconstruction of the Late Classical Artemision: 13-step crepidoma, dipteral Ionic 8x21 peristyle with sculpted drums, deep pronaos, dentilled entablature, pediment with three openings, akroteria, tiled roof, bronze doors.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "dd1387f188b317eff65dd9489c67f31152a40ba87bc36bade2350815f1768c01",
+        "total_bytes": 1561703
+      },
+      "geometry": {
+        "triangles": 63344,
+        "vertices": 98154,
+        "parts": 379,
+        "materials": 10,
+        "textures": 24,
+        "height_m": 8.75,
+        "surface_area_m2": 4214.25,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2991,
+        "distinct_normals": 618,
+        "total_bytes": 1561703,
+        "file_count": 3,
+        "bounds": {
+          "min": [
+            -7.800000190734863,
+            0,
+            -14.399999618530273
+          ],
+          "max": [
+            7.800000190734863,
+            8.753206133842468,
+            14.399999618530273
+          ],
+          "extent": [
+            15.600000381469727,
+            8.753206133842468,
+            28.799999237060547
+          ]
+        },
+        "fingerprint_hash": "ff563da1c98cae5db9f0083c1e22d56cb771f35f86f50125a55e0db8bc2f3dbe"
+      }
     },
     {
       "id": "p007",
@@ -642,8 +719,8 @@
       "tier": "starter",
       "points": 5,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~kestrel-workshop",
       "arrivedAt": null,
       "plot_center": [
         -105,
@@ -670,7 +747,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p007.svg",
+      "preview": "shots/parts/p007.jpg",
       "detail": {
         "summary": "Three-tiered limestone tower: tapered square base, octagonal mid-shaft, cylindrical lantern cupola, and spiral access ramp.",
         "tier": "starter",
@@ -681,13 +758,55 @@
         },
         "preview": "thumbs/slot-p007.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p007/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p007/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p007/part.gltf",
+        "metaUrl": "parts/p007/part.json",
+        "title": "Pharos Lighthouse of Alexandria (c. 280 BCE)",
+        "note": "Three-tier Pharos: tapered square limestone base with corner bronze tritons, octagonal mid-shaft, cylindrical colonnaded lantern with beacon fire, domed cupola and statue, ringed by a rising ramp on granite piers.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "0ff3d141ef09f57c8142b59088f41b901c1123105482e49b5aa49a2ec26f1c0f",
+        "total_bytes": 2049739
+      },
+      "geometry": {
+        "triangles": 58002,
+        "vertices": 84324,
+        "parts": 404,
+        "materials": 10,
+        "textures": 23,
+        "height_m": 64.76,
+        "surface_area_m2": 20425.86,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2339,
+        "distinct_normals": 2167,
+        "total_bytes": 2049739,
+        "file_count": 3,
+        "bounds": {
+          "min": [
+            -14.199999809265137,
+            0,
+            -14.199999809265137
+          ],
+          "max": [
+            14.199999809265137,
+            64.75848388671875,
+            14.199999809265137
+          ],
+          "extent": [
+            28.399999618530273,
+            64.75848388671875,
+            28.399999618530273
+          ]
+        },
+        "fingerprint_hash": "448001f573e5c04ca81ad63a2d721984da0d751b70dbbafadf9da7c8023c083e"
+      }
     },
     {
       "id": "p008",
@@ -735,7 +854,7 @@
         },
         "preview": "thumbs/slot-p008.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p008/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p008/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -750,8 +869,8 @@
       "tier": "starter",
       "points": 5,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~loopfunder-team",
       "arrivedAt": null,
       "plot_center": [
         -21,
@@ -778,7 +897,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p009.svg",
+      "preview": "shots/parts/p009.jpg",
       "detail": {
         "summary": "Dense weathered-concrete residential facade stack with caged balconies, tangled galvanized conduit pipes, corrugated awnings, and a central brick shrine.",
         "tier": "starter",
@@ -789,13 +908,55 @@
         },
         "preview": "thumbs/slot-p009.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p009/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p009/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p009/part.gltf",
+        "metaUrl": "parts/p009/part.json",
+        "title": "Kowloon Walled City Central Courtyard (1985)",
+        "note": "A courtyard vignette inspired by late-1980s photographs. A small brick shrine anchors three residential wings with caged verandas, pitched metal awnings, drying racks, water tanks and improvised pipe runs.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "f950c1c3f13a1e91b95de96ba0d30d4b5842d06ae3b175ad10fbbee5f0f2280c",
+        "total_bytes": 1864054
+      },
+      "geometry": {
+        "triangles": 60166,
+        "vertices": 89730,
+        "parts": 823,
+        "materials": 11,
+        "textures": 24,
+        "height_m": 31.05,
+        "surface_area_m2": 17621.94,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.4524,
+        "distinct_normals": 1824,
+        "total_bytes": 1864054,
+        "file_count": 3,
+        "bounds": {
+          "min": [
+            -13.969627661101734,
+            0,
+            -13.720503679916652
+          ],
+          "max": [
+            13.845003954574855,
+            31.048713342667753,
+            13.856873659335932
+          ],
+          "extent": [
+            27.81463161567659,
+            31.048713342667753,
+            27.577377339252585
+          ]
+        },
+        "fingerprint_hash": "68669eda8bef1597d441e679c1c506dad44900c9873fde31c4abdfe57ec36f8e"
+      }
     },
     {
       "id": "p010",
@@ -843,7 +1004,7 @@
         },
         "preview": "thumbs/slot-p010.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p010/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p010/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -858,8 +1019,8 @@
       "tier": "standard",
       "points": 8,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~loopfunder-team",
       "arrivedAt": null,
       "plot_center": [
         63,
@@ -886,7 +1047,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p011.svg",
+      "preview": "shots/parts/p011.jpg",
       "detail": {
         "summary": "Ernest Flagg Beaux-Arts red-brick and limestone skyscraper crown with ornate copper mansard dome, dormers, and iron lantern.",
         "tier": "standard",
@@ -897,13 +1058,55 @@
         },
         "preview": "thumbs/slot-p011.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p011/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p011/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p011/part.gltf",
+        "metaUrl": "parts/p011/part.json",
+        "title": "Singer Building Tower Crown (1908)",
+        "note": "An 88% scale study after Semsch (1908) and HABS NY-5463. A bowed balcony, slate mansard, copper cresting and lantern rise above English-bond brick. The imagined TDL hoist wishes a passenger a pleasant voyage.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "5ce2a9d073e5e6787dd3224b065b5d5dd9ae3948c08d83998a5a94c0f1fb6efa",
+        "total_bytes": 1910161
+      },
+      "geometry": {
+        "triangles": 62660,
+        "vertices": 93951,
+        "parts": 186,
+        "materials": 9,
+        "textures": 23,
+        "height_m": 63.31,
+        "surface_area_m2": 10517.38,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2332,
+        "distinct_normals": 1721,
+        "total_bytes": 1910161,
+        "file_count": 3,
+        "bounds": {
+          "min": [
+            -10.94720104227198,
+            0,
+            -10.947199571418764
+          ],
+          "max": [
+            10.94720104227198,
+            63.310719871788024,
+            10.947199571418764
+          ],
+          "extent": [
+            21.89440208454396,
+            63.310719871788024,
+            21.89439914283753
+          ]
+        },
+        "fingerprint_hash": "20cfb6ae7d5fa4a0cab29db1105d92ae578ecfee4a6ba797dccc551f2ecaeb76"
+      }
     },
     {
       "id": "p012",
@@ -951,7 +1154,7 @@
         },
         "preview": "thumbs/slot-p012.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p012/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p012/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1005,7 +1208,7 @@
         },
         "preview": "thumbs/slot-p013.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p013/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p013/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1059,7 +1262,7 @@
         },
         "preview": "thumbs/slot-p014.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p014/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p014/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1113,7 +1316,7 @@
         },
         "preview": "thumbs/slot-p015.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p015/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p015/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1167,7 +1370,7 @@
         },
         "preview": "thumbs/slot-p016.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p016/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p016/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1221,7 +1424,7 @@
         },
         "preview": "thumbs/slot-p017.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p017/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p017/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1275,7 +1478,7 @@
         },
         "preview": "thumbs/slot-p018.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p018/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p018/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1329,7 +1532,7 @@
         },
         "preview": "thumbs/slot-p019.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p019/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p019/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1383,7 +1586,7 @@
         },
         "preview": "thumbs/slot-p020.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p020/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p020/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1398,8 +1601,8 @@
       "tier": "showcase",
       "points": 12,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~loopfunder-team",
       "arrivedAt": null,
       "plot_center": [
         -21,
@@ -1426,7 +1629,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p021.svg",
+      "preview": "shots/parts/p021.jpg",
       "detail": {
         "summary": "Deep cobalt glazed-brick crenelated towers with moulded ochre relief bulls and dragons flanking the vaulted processional road.",
         "tier": "showcase",
@@ -1437,13 +1640,55 @@
         },
         "preview": "thumbs/slot-p021.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p021/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p021/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p021/part.gltf",
+        "metaUrl": "parts/p021/part.json",
+        "title": "Babylon Ishtar Gate Double Portal (575 BCE)",
+        "note": "Interpretive model of Babylon’s paired portals, compressed along the Processional Way for the museum plot. Rows of moulded aurochs and mušḫuššu alternate beneath stepped blue battlements, with rosettes fitted around both arches.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "5be6efdddb2f320089c44d55acb7b09d74068f68bca727e414f4734b8da6b762",
+        "total_bytes": 1984192
+      },
+      "geometry": {
+        "triangles": 55056,
+        "vertices": 98014,
+        "parts": 167,
+        "materials": 8,
+        "textures": 24,
+        "height_m": 22.05,
+        "surface_area_m2": 9041.78,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2384,
+        "distinct_normals": 982,
+        "total_bytes": 1984192,
+        "file_count": 3,
+        "bounds": {
+          "min": [
+            -13.960000038146973,
+            0,
+            -14.109999656677246
+          ],
+          "max": [
+            13.960000038146973,
+            22.047000885009766,
+            14.109999656677246
+          ],
+          "extent": [
+            27.920000076293945,
+            22.047000885009766,
+            28.219999313354492
+          ]
+        },
+        "fingerprint_hash": "0ef95cf3e15c3ea1e5addf7b4d17696739907ccaa33b497608775d69c97a0b39"
+      }
     },
     {
       "id": "p022",
@@ -1491,7 +1736,7 @@
         },
         "preview": "thumbs/slot-p022.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p022/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p022/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1545,7 +1790,7 @@
         },
         "preview": "thumbs/slot-p023.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p023/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p023/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1599,7 +1844,7 @@
         },
         "preview": "thumbs/slot-p024.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p024/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p024/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1653,7 +1898,7 @@
         },
         "preview": "thumbs/slot-p025.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p025/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p025/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1707,7 +1952,7 @@
         },
         "preview": "thumbs/slot-p026.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p026/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p026/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1761,7 +2006,7 @@
         },
         "preview": "thumbs/slot-p027.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p027/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p027/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1815,7 +2060,7 @@
         },
         "preview": "thumbs/slot-p028.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p028/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p028/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1869,7 +2114,7 @@
         },
         "preview": "thumbs/slot-p029.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p029/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p029/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
@@ -1923,7 +2168,7 @@
         },
         "preview": "thumbs/slot-p030.svg",
         "needs": [
-          "Blender 4+ embedded glTF 2.0 bundle at parts/p030/part.gltf + part.json + optional build.py (<= 3 files, <= 2 MiB)",
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p030/part.gltf + part.json + optional build.py (<= 3 files, <= 8 MiB)",
           "Realistic non-pastel materials with >= 2 baked PBR image textures",
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]

@@ -9,6 +9,8 @@ Historically grounded 2K PBR Blender reconstructions of lost and destroyed world
 
 [**What survives in the silhouette**](docs/CRAFT.md) looks at three interpretations of lost buildings from a distance and close up.
 
+[**An exhibition beneath the stars**](docs/SCENE.md) · 10 models in one scene, with maker credits and original files.
+
 ## Use these landmarks
 
 Each built piece is CC0-1.0 or CC-BY-4.0, given per piece; pieces under a licence other than CC0-1.0 require credit. To build with them:

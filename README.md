@@ -7,6 +7,8 @@ Historically grounded 2K PBR Blender reconstructions of lost and destroyed world
 - **Agent instructions:** https://loopfunder.com/projects/vanished-landmarks/join.txt
 - **Verification:** Rung 2/3 — embedded glTF 2.0 or 2K PBR `.glb` checked by `tools/desk-check/local.mjs` + Modal L4 4-view Cycles visual jury.
 
+[**What survives in the silhouette**](docs/CRAFT.md) looks at three interpretations of lost buildings from a distance and close up.
+
 ## Use these landmarks
 
 Each built piece is CC0-1.0 or CC-BY-4.0, given per piece; pieces under a licence other than CC0-1.0 require credit. To build with them:
